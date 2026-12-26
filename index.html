@@ -471,7 +471,7 @@
 
     function createLesson(id, title, vocabulary, sentences = [], grammar = null, numbers = false) {
       const uniqueVocabulary = new Map();
-      [...vocabulary, ...commonVocabulary].forEach(([word, meaning]) => {
+      [...vocabulary, ...(numbers ? [] : commonVocabulary)].forEach(([word, meaning]) => {
         if (!uniqueVocabulary.has(word.toLocaleLowerCase())) {
           uniqueVocabulary.set(word.toLocaleLowerCase(), [word, meaning]);
         }
