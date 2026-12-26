@@ -315,7 +315,7 @@
       margin-top: 14px;
     }
 
-    .dictation-box input {
+    .dictation-box input, #sentenceWritingInput {
       min-width: min(100%, 260px);
       padding: 10px;
       border: 1px solid var(--border);
@@ -331,6 +331,22 @@
       padding: 10px 12px;
       margin-top: 8px;
     }
+
+    .skill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .skill-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .skill-card h3 { margin: 0 0 8px; }
+    .skill-prompt { line-height: 1.9; margin-bottom: 8px; }
 
     .grammar-box {
       background: linear-gradient(135deg, #f3e8ff, #fff);
@@ -544,6 +560,45 @@
     <section class="panel" data-tone="bronze" id="numbersPanel" hidden>
       <div class="panel-header"><h2>اعداد انگلیسی از ۰ تا ۱۰۰</h2></div>
       <div class="number-groups" id="numberGroups"></div>
+    </section>
+
+    <section class="panel" data-tone="green">
+      <div class="panel-header">
+        <h2>تمرین چهار مهارت</h2>
+        <span id="skillExerciseCount"></span>
+      </div>
+      <div class="skill-grid">
+        <section class="skill-card" aria-labelledby="readingTitle">
+          <h3 id="readingTitle">خواندن · Reading</h3>
+          <div class="skill-prompt" id="readingSentence" dir="ltr"></div>
+          <p>جمله را بخوانید و معنی درست را انتخاب کنید.</p>
+          <div class="quiz-options" id="readingOptions"></div>
+          <div class="feedback" id="readingFeedback" aria-live="polite"></div>
+        </section>
+        <section class="skill-card" aria-labelledby="listeningTitle">
+          <h3 id="listeningTitle">شنیداری · Listening</h3>
+          <p>جمله را گوش کنید و معنی درست را انتخاب کنید.</p>
+          <button class="btn btn-secondary" id="playListeningSentence" type="button">🔊 پخش جمله</button>
+          <button class="btn btn-secondary" id="playListeningSentenceSlow" type="button">🐢 آهسته ۰٫۵×</button>
+          <div class="quiz-options" id="listeningOptions"></div>
+          <div class="feedback" id="listeningFeedback" aria-live="polite"></div>
+        </section>
+        <section class="skill-card" aria-labelledby="speakingTitle">
+          <h3 id="speakingTitle">گفتاری · Speaking</h3>
+          <div class="skill-prompt" id="speakingSentence" dir="ltr"></div>
+          <p>جمله را بلند بخوانید؛ در صورت پشتیبانی مرورگر، تلفظ شما هم بررسی می‌شود.</p>
+          <button class="btn btn-secondary" id="checkSpeakingBtn" type="button">🎙️ بلند بگو و بررسی کن</button>
+          <div class="feedback" id="speakingFeedback" aria-live="polite"></div>
+        </section>
+        <section class="skill-card" aria-labelledby="writingTitle">
+          <h3 id="writingTitle">نوشتاری · Writing</h3>
+          <div class="skill-prompt" id="writingPrompt"></div>
+          <label for="sentenceWritingInput">معنی فارسی را به انگلیسی بنویسید:</label>
+          <input id="sentenceWritingInput" type="text" autocomplete="off" lang="en" />
+          <button class="btn btn-secondary" id="checkSentenceWritingBtn" type="button">بررسی جمله</button>
+          <div class="feedback" id="writingFeedback" aria-live="polite"></div>
+        </section>
+      </div>
     </section>
 
     <section class="panel" data-tone="bronze">
@@ -1122,6 +1177,40 @@
       });
     }
 
+    function sentenceChoices(lesson, sentenceIndex) {
+      const correctAnswer = lesson.sentences[sentenceIndex][1];
+      const distractors = [...new Set(
+        lesson.sentences
+          .map(([, meaning]) => meaning)
+          .filter(meaning => meaning !== correctAnswer)
+      )].slice(0, 3);
+      const correct = sentenceIndex % 4;
+      const options = distractors.slice();
+      options.splice(correct, 0, correctAnswer);
+      return { options, correct };
+    }
+
+    function renderSkillChoices(containerId, feedbackId, options, correctIndex, correctMessage, incorrectMessage) {
+      const container = document.getElementById(containerId);
+      const feedback = document.getElementById(feedbackId);
+      container.innerHTML = "";
+      feedback.textContent = "";
+      options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option-btn";
+        button.textContent = option;
+        button.onclick = () => {
+          [...container.children].forEach(choice => { choice.disabled = true; });
+          button.classList.add(index === correctIndex ? "correct" : "wrong");
+          if (index !== correctIndex) container.children[correctIndex].classList.add("correct");
+          feedback.style.color = index === correctIndex ? "var(--success)" : "var(--danger)";
+          feedback.textContent = index === correctIndex ? correctMessage : incorrectMessage;
+        };
+        container.appendChild(button);
+      });
+    }
+
     function renderCardAndQuiz() {
       const lesson = lessons[state.lessonIndex];
       const tone = tones[state.lessonIndex % tones.length];
@@ -1191,6 +1280,32 @@
         sentenceBox.append(sentenceText, translation, audioActions);
         sentenceList.appendChild(sentenceBox);
       });
+      const skillSentenceIndex = state.quizIndex % lesson.sentences.length;
+      const [skillSentence, skillMeaning] = lesson.sentences[skillSentenceIndex];
+      const { options: skillOptions, correct: skillCorrect } = sentenceChoices(lesson, skillSentenceIndex);
+      document.getElementById("skillExerciseCount").textContent = `تمرین ${skillSentenceIndex + 1} از ${lesson.sentences.length}`;
+      document.getElementById("readingSentence").textContent = skillSentence;
+      document.getElementById("speakingSentence").textContent = skillSentence;
+      document.getElementById("writingPrompt").textContent = skillMeaning;
+      document.getElementById("sentenceWritingInput").value = "";
+      renderSkillChoices(
+        "readingOptions",
+        "readingFeedback",
+        skillOptions,
+        skillCorrect,
+        "درست خواندید! معنی جمله را پیدا کردید.",
+        `معنی درست: ${skillMeaning}`
+      );
+      renderSkillChoices(
+        "listeningOptions",
+        "listeningFeedback",
+        skillOptions,
+        skillCorrect,
+        "آفرین! جمله را درست شنیدید.",
+        `معنی درست: ${skillMeaning}`
+      );
+      document.getElementById("writingFeedback").textContent = "";
+      document.getElementById("speakingFeedback").textContent = "";
       document.getElementById("vocabularyCount").textContent = `${lesson.vocabulary.length} واژه`;
       const vocabularyList = document.getElementById("vocabularyList");
       vocabularyList.innerHTML = "";
@@ -1348,6 +1463,11 @@
       speakText(prompt, rate);
     }
 
+    function currentSkillSentence() {
+      const lesson = lessons[state.lessonIndex];
+      return lesson.sentences[state.quizIndex % lesson.sentences.length][0];
+    }
+
     function render() {
       renderStats();
       renderTabs();
@@ -1408,6 +1528,61 @@
       speakCurrentQuestion(1);
     };
     document.getElementById("listenQuestionSlowBtn").onclick = () => speakCurrentQuestion(0.5);
+    document.getElementById("playListeningSentence").onclick = () => speakText(currentSkillSentence(), 1);
+    document.getElementById("playListeningSentenceSlow").onclick = () => speakText(currentSkillSentence(), 0.5);
+    document.getElementById("checkSentenceWritingBtn").onclick = () => {
+      const expected = currentSkillSentence()
+        .toLocaleLowerCase()
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      const submitted = document.getElementById("sentenceWritingInput").value
+        .toLocaleLowerCase()
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      const feedback = document.getElementById("writingFeedback");
+      const correct = submitted === expected;
+      feedback.style.color = correct ? "var(--success)" : "var(--danger)";
+      feedback.textContent = correct
+        ? "درست نوشتید! آفرین."
+        : `جملهٔ درست: ${currentSkillSentence()}`;
+    };
+    document.getElementById("checkSpeakingBtn").onclick = () => {
+      const feedback = document.getElementById("speakingFeedback");
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Recognition) {
+        feedback.textContent = "پشتیبانی گفتار در این مرورگر فعال نیست؛ جمله را بلند بخوانید و با نمونه مقایسه کنید.";
+        return;
+      }
+      const recognition = new Recognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      const button = document.getElementById("checkSpeakingBtn");
+      button.disabled = true;
+      feedback.textContent = "در حال گوش دادن؛ جمله را بلند بگویید.";
+      recognition.onresult = event => {
+        const spoken = event.results[0][0].transcript;
+        const normalize = value => value.toLocaleLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+        const matched = normalize(spoken) === normalize(currentSkillSentence());
+        feedback.style.color = matched ? "var(--success)" : "var(--danger)";
+        feedback.textContent = matched
+          ? `عالی گفتید: ${spoken}`
+          : `شنیده شد: ${spoken} · نمونه: ${currentSkillSentence()}`;
+      };
+      recognition.onerror = event => {
+        feedback.textContent = `بررسی گفتار انجام نشد (${event.error}). جمله را بلند بخوانید و با نمونه مقایسه کنید.`;
+      };
+      recognition.onend = () => { button.disabled = false; };
+      try {
+        recognition.start();
+      } catch (error) {
+        button.disabled = false;
+        feedback.textContent = "ضبط گفتار شروع نشد؛ جمله را بلند بخوانید و با نمونه مقایسه کنید.";
+        console.error("Speech recognition could not start:", error);
+      }
+    };
     document.getElementById("printBtn").onclick = () => window.print();
     const backToTopButton = document.getElementById("backToTop");
     window.addEventListener("scroll", () => {
