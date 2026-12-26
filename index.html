@@ -242,6 +242,39 @@
       background: rgba(255, 255, 255, 0.68);
     }
 
+    .flashcard-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .flashcard-item-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .word-image-fallback {
+      display: flex;
+      flex: 0 0 72px;
+      width: 72px;
+      height: 72px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 1px dashed #9ca3af;
+      border-radius: 10px;
+      background: #f9fafb;
+      color: #374151;
+      text-align: center;
+    }
+
+    .word-image-fallback span { font-size: 1.7rem; line-height: 1.1; }
+    .word-image-fallback small { font-size: 0.58rem; line-height: 1.2; }
+
     .word {
       font-family: Arial, Helvetica, sans-serif;
       font-size: 1.25rem;
@@ -293,10 +326,10 @@
 
     .sentence-vocabulary {
       font-weight: 800;
-      color: inherit;
-      text-decoration: underline;
-      text-decoration-color: var(--accent);
-      text-underline-offset: 3px;
+      color: #b91c1c;
+      background: #fff1f2;
+      border-radius: 4px;
+      padding: 0 2px;
     }
 
     .dictation-box {
@@ -713,12 +746,61 @@
         ]
       };
       sentences.push(...(contextSentences[id] || []));
+      const lessonScenes = {
+        greetings: ["school", "مدرسه"],
+        grammar: ["English class", "کلاس انگلیسی"],
+        travel: ["the station", "ایستگاه"],
+        food: ["the restaurant", "رستوران"],
+        "daily-routine": ["the kitchen", "آشپزخانه"],
+        shopping: ["the shop", "فروشگاه"],
+        banking: ["the bank", "بانک"],
+        tourism: ["the tourist information center", "مرکز اطلاعات گردشگری"],
+        "city-life": ["the city", "شهر"],
+        "school-life": ["school", "مدرسه"],
+        university: ["the university", "دانشگاه"],
+        appointments: ["the clinic", "درمانگاه"],
+        "doctor-visit": ["the doctor's office", "مطب پزشک"],
+        "traffic-safety": ["the road", "جاده"],
+        supermarket: ["the supermarket", "سوپرمارکت"],
+        "city-driving": ["the city", "شهر"],
+        transport: ["the transport hub", "پایانهٔ حمل‌ونقل"],
+        parties: ["the party", "مهمانی"],
+        "park-nature": ["the park", "پارک"],
+        library: ["the library", "کتابخانه"],
+        concert: ["the concert", "کنسرت"],
+        "cinema-theatre": ["the cinema", "سینما"],
+        internet: ["the internet café", "کافی‌نت"],
+        clothing: ["the clothing store", "فروشگاه لباس"],
+        colors: ["art class", "کلاس هنر"],
+        numbers: ["the classroom", "کلاس"],
+        "present-tenses": ["English class", "کلاس انگلیسی"],
+        "past-tenses": ["English class", "کلاس انگلیسی"],
+        "future-tenses": ["English class", "کلاس انگلیسی"],
+        "grammar-structures": ["English class", "کلاس انگلیسی"]
+      };
+      const scene = lessonScenes[id] || ["everyday conversation", "گفت‌وگوی روزمره"];
+      const sentenceFrames = [
+        (word, place, persianPlace) => [`At ${place}, I heard someone say “${word}.”`, `در ${persianPlace} شنیدم کسی «${word}» گفت.`],
+        (word, place, persianPlace) => [`Someone explained “${word}” while helping me at ${place}.`, `وقتی در ${persianPlace} کمکم می‌کردند، «${word}» را برایم توضیح دادند.`],
+        (word, place, persianPlace) => [`I wrote “${word}” in my notes after visiting ${place}.`, `پس از رفتن به ${persianPlace}، «${word}» را در یادداشت‌هایم نوشتم.`],
+        (word, place, persianPlace) => [`Could you explain what “${word}” means here?`, `ممکن است توضیح دهید «${word}» اینجا چه معنایی دارد؟`],
+        (word, place, persianPlace) => [`I asked someone how to pronounce “${word}” during my visit to ${place}.`, `هنگام رفتن به ${persianPlace}، از کسی پرسیدم «${word}» را چطور تلفظ کنم.`],
+        (word, place, persianPlace) => [`A nearby sign displayed the word “${word}.”`, `روی تابلویی نزدیک ${persianPlace} واژهٔ «${word}» نوشته شده بود.`],
+        (word, place, persianPlace) => [`Before I left ${place}, I practiced saying “${word}” aloud.`, `پیش از ترک ${persianPlace}، گفتن «${word}» را با صدای بلند تمرین کردم.`],
+        (word, place, persianPlace) => [`I heard “${word}” in a useful conversation there.`, `در ${persianPlace}، «${word}» را در گفت‌وگویی کاربردی شنیدم.`],
+        (word, place, persianPlace) => [`Someone used “${word}” in a helpful example at ${place}.`, `کسی در ${persianPlace} با «${word}» مثالی کاربردی زد.`],
+        (word, place, persianPlace) => [`Can you use “${word}” in a sentence about ${place}?`, `می‌توانید با «${word}» جمله‌ای دربارهٔ ${persianPlace} بسازید؟`],
+        (word, place, persianPlace) => [`I recognized “${word}” when I returned to ${place}.`, `وقتی دوباره به ${persianPlace} رفتم، «${word}» را شناختم.`],
+        (word, place, persianPlace) => [`We practiced “${word}” before visiting ${place}.`, `پیش از رفتن به ${persianPlace}، «${word}» را با هم تمرین کردیم.`],
+        (word, place, persianPlace) => [`A visitor asked me what “${word}” meant while we were at ${place}.`, `مراجعه‌کننده‌ای در ${persianPlace} از من پرسید «${word}» یعنی چه.`],
+        (word, place, persianPlace) => [`I can now recognize “${word}” in conversations about ${place}.`, `حالا می‌توانم «${word}» را در گفت‌وگوهای مربوط به ${persianPlace} تشخیص بدهم.`],
+        (word, place, persianPlace) => [`Could you repeat “${word}” slowly while we are at ${place}?`, `ممکن است وقتی در ${persianPlace} هستیم، «${word}» را آهسته تکرار کنید؟`]
+      ];
       while (sentences.length < 30) {
-        const [word, meaning] = completeVocabulary[sentences.length];
-        sentences.push([
-          `Please use the word "${word}" in a sentence.`,
-          `لطفاً واژهٔ «${meaning}» را در یک جمله به کار ببرید.`
-        ]);
+        const practiceIndex = sentences.length;
+        const [word] = completeVocabulary[practiceIndex % completeVocabulary.length];
+        const makeSentence = sentenceFrames[practiceIndex % sentenceFrames.length];
+        sentences.push(makeSentence(word, scene[0], scene[1]));
       }
       const cards = completeVocabulary.map(([word, meaning], index) => ({
         words: [{ word, meaning }],
@@ -1545,6 +1627,84 @@
       });
     }
 
+    const imageSuggestions = {
+      apple: ["🍎", "apple.jpg"],
+      banana: ["🍌", "banana.jpg"],
+      orange: ["🍊", "orange.jpg"],
+      grapes: ["🍇", "grapes.jpg"],
+      bread: ["🍞", "bread.jpg"],
+      rice: ["🍚", "rice.jpg"],
+      chicken: ["🍗", "chicken.jpg"],
+      fish: ["🐟", "fish.jpg"],
+      fork: ["🍴", "fork.jpg"],
+      spoon: ["🥄", "spoon.jpg"],
+      knife: ["🔪", "knife.jpg"],
+      pencil: ["✏️", "pencil.jpg"],
+      ruler: ["📏", "ruler.jpg"],
+      eraser: ["🧽", "eraser.jpg"],
+      book: ["📘", "book.jpg"],
+      bus: ["🚌", "bus.jpg"],
+      train: ["🚆", "train.jpg"],
+      taxi: ["🚕", "taxi.jpg"],
+      bicycle: ["🚲", "bicycle.jpg"],
+      scooter: ["🛴", "scooter.jpg"],
+      car: ["🚗", "car.jpg"],
+      ferry: ["⛴️", "ferry.jpg"],
+      airport: ["🛫", "airport.jpg"],
+      station: ["🚉", "station.jpg"],
+      school: ["🏫", "school.jpg"],
+      university: ["🎓", "university.jpg"],
+      hospital: ["🏥", "hospital.jpg"],
+      clinic: ["🩺", "clinic.jpg"],
+      bank: ["🏦", "bank.jpg"],
+      library: ["📚", "library.jpg"],
+      park: ["🌳", "park.jpg"],
+      museum: ["🏛️", "museum.jpg"],
+      restaurant: ["🍽️", "restaurant.jpg"],
+      supermarket: ["🛒", "supermarket.jpg"],
+      guitar: ["🎸", "guitar.jpg"],
+      piano: ["🎹", "piano.jpg"],
+      microphone: ["🎤", "microphone.jpg"],
+      camera: ["📷", "camera.jpg"]
+    };
+
+    function createImageFallback(word) {
+      const suggestion = imageSuggestions[word.toLocaleLowerCase()];
+      if (!suggestion) return null;
+      const fallback = document.createElement("div");
+      fallback.className = "word-image-fallback";
+      fallback.setAttribute("role", "img");
+      fallback.setAttribute("aria-label", `جایگاه تصویر ${word}؛ فایل پیشنهادی ${suggestion[1]}`);
+      const symbol = document.createElement("span");
+      symbol.textContent = suggestion[0];
+      const label = document.createElement("small");
+      label.textContent = "تصویر هنوز اضافه نشده";
+      fallback.append(symbol, label);
+      fallback.title = `فایل پیشنهادی: ${suggestion[1]}`;
+      return fallback;
+    }
+
+    function findWholeVocabularyMatch(sentence) {
+      let bestMatch = null;
+      const words = lessons[state.lessonIndex].vocabulary.map(([word]) => word);
+      for (const word of words) {
+        const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const match = new RegExp(`(^|[^A-Za-z0-9])(${escapedWord})(?=$|[^A-Za-z0-9])`, "i").exec(sentence);
+        if (match) {
+          const candidate = {
+            word: match[2],
+            start: match.index + match[1].length,
+            end: match.index + match[1].length + match[2].length
+          };
+          if (!bestMatch || candidate.start < bestMatch.start ||
+              (candidate.start === bestMatch.start && candidate.word.length > bestMatch.word.length)) {
+            bestMatch = candidate;
+          }
+        }
+      }
+      return bestMatch;
+    }
+
     function renderCardAndQuiz() {
       const lesson = lessons[state.lessonIndex];
       const tone = tones[state.lessonIndex % tones.length];
@@ -1602,7 +1762,9 @@
       cardWordsEl.innerHTML = "";
       card.words.forEach(item => {
         const entry = document.createElement("div");
-        entry.className = "word-entry";
+        entry.className = "word-entry flashcard-item";
+        const content = document.createElement("div");
+        content.className = "flashcard-item-content";
         const word = document.createElement("div");
         word.className = "word";
         word.textContent = item.word;
@@ -1610,7 +1772,10 @@
         const translation = document.createElement("div");
         translation.className = "meaning";
         translation.textContent = item.meaning;
-        entry.append(word, translation);
+        content.append(word, translation);
+        entry.appendChild(content);
+        const imageFallback = createImageFallback(item.word);
+        if (imageFallback) entry.appendChild(imageFallback);
         cardWordsEl.appendChild(entry);
       });
       document.getElementById("cardSentence").textContent = card.sentence[0];
@@ -1623,17 +1788,13 @@
         const sentenceText = document.createElement("strong");
         sentenceText.dir = "ltr";
         sentenceText.textContent = `${index + 1}. ${text}`;
-        const englishVocabulary = lesson.vocabulary.find(([word]) =>
-          text.toLocaleLowerCase().includes(word.toLocaleLowerCase())
-        )?.[0];
-        if (englishVocabulary) {
-          const sentenceContent = text;
-          const matchStart = sentenceContent.toLocaleLowerCase().indexOf(englishVocabulary.toLocaleLowerCase());
+        const vocabularyMatch = findWholeVocabularyMatch(text);
+        if (vocabularyMatch) {
           const highlighted = document.createElement("span");
           highlighted.className = "sentence-vocabulary";
-          highlighted.textContent = sentenceContent.slice(matchStart, matchStart + englishVocabulary.length);
-          const prefix = document.createTextNode(`${index + 1}. ${sentenceContent.slice(0, matchStart)}`);
-          const suffix = document.createTextNode(sentenceContent.slice(matchStart + englishVocabulary.length));
+          highlighted.textContent = text.slice(vocabularyMatch.start, vocabularyMatch.end);
+          const prefix = document.createTextNode(`${index + 1}. ${text.slice(0, vocabularyMatch.start)}`);
+          const suffix = document.createTextNode(text.slice(vocabularyMatch.end));
           sentenceText.textContent = "";
           sentenceText.append(prefix, highlighted, suffix);
         }
