@@ -289,24 +289,6 @@
       text-underline-offset: 3px;
     }
 
-    .vocabulary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .vocabulary-item {
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.68);
-    }
-
-    .vocabulary-word.first-use {
-      color: #b91c1c;
-      font-weight: 800;
-    }
-
     .dictation-box {
       background: #fff;
       border: 1px solid var(--border);
@@ -347,6 +329,31 @@
 
     .skill-card h3 { margin: 0 0 8px; }
     .skill-prompt { line-height: 1.9; margin-bottom: 8px; }
+
+    .alphabet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .alphabet-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--purple-border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .alphabet-letter, .alphabet-combination {
+      direction: ltr;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
 
     .grammar-box {
       background: linear-gradient(135deg, #f3e8ff, #fff);
@@ -470,7 +477,6 @@
       .panel[hidden] { display: none !important; }
       .quiz-options { display: grid !important; }
       .option-btn { display: block; background: #fff !important; }
-      .vocabulary-word.first-use { color: #b91c1c !important; }
       .sentence-translation { color: #1e40af !important; }
     }
   </style>
@@ -506,6 +512,28 @@
 
     <section class="lesson-categories" id="lessonTabs"></section>
 
+    <section class="panel" data-tone="purple" id="alphabetPanel" hidden>
+      <div class="panel-header">
+        <h2>الفبای انگلیسی از A تا Z</h2>
+        <button class="btn btn-secondary" id="playAlphabetBtn" type="button">🔊 پخش الفبا</button>
+      </div>
+      <div class="alphabet-grid" id="alphabetLetters"></div>
+      <div class="grammar-box">
+        <h3>حروف صدادار (Vowels)</h3>
+        <p>حروف صدادار اصلی انگلیسی A, E, I, O, U هستند. هنگام گفتن آن‌ها هوا آزادانه از دهان بیرون می‌آید و هر حرف می‌تواند چند صدای کوتاه یا بلند داشته باشد.</p>
+        <p><strong>مثال‌ها:</strong> apple (سیب)، egg (تخم‌مرغ)، ink (جوهر)، orange (پرتقال)، umbrella (چتر).</p>
+        <p>حرف Y هم گاهی صدادار است، مثل my، و گاهی بی‌صدا است، مثل yes.</p>
+      </div>
+      <div class="grammar-box">
+        <h3>حروف بی‌صدا (Consonants)</h3>
+        <p>۲۱ حرف دیگر الفبا بی‌صدا هستند؛ برای گفتن آن‌ها جریان هوا در بخشی از دهان محدود یا متوقف می‌شود. صدای حرف بی‌صدا معمولاً با کمک یک حرف صدادار خوانده می‌شود.</p>
+        <p><strong>مثال‌ها:</strong> B در book (کتاب)، M در mother (مادر)، و S در sun (خورشید).</p>
+      </div>
+      <div class="panel-header"><h3>حروف ترکیبی و صدای آن‌ها</h3></div>
+      <p>دو حرف کنار هم معمولاً یک صدای ویژه می‌سازند؛ آن‌ها به‌تنهایی معنی ندارند. معنی‌های زیر مربوط به واژه‌های نمونه‌اند و تلفظ‌ها تقریبی هستند.</p>
+      <div class="alphabet-grid" id="alphabetCombinations"></div>
+    </section>
+
     <section class="panel" data-tone="gold">
       <div class="panel-header">
         <h2 id="lessonTitle">فلش‌کارت تعاملی</h2>
@@ -517,6 +545,7 @@
 
       <div class="flashcard" id="flashcard" title="برای دیدن معنی کلیک کنید">
         <div id="cardCount"></div>
+        <div>واژه‌های درس به‌ترتیب در فلش‌کارت‌ها قرار دارند.</div>
         <div class="word-pair" id="cardWords"></div>
         <div id="cardSentence" dir="ltr"></div>
         <div class="sentence-translation" id="cardSentenceMeaning"></div>
@@ -544,15 +573,6 @@
         <span id="sentenceCount"></span>
       </div>
       <div id="sentenceList"></div>
-    </section>
-
-    <section class="panel" data-tone="purple">
-      <div class="panel-header">
-        <h2>واژه‌های درس</h2>
-        <span id="vocabularyCount"></span>
-      </div>
-      <p>هر واژه در فهرست برای اولین بار قرمز است؛ تکرار آن در جمله‌ها رنگ عادی دارد.</p>
-      <div class="vocabulary-grid" id="vocabularyList"></div>
     </section>
 
     <section class="panel" data-tone="gold" id="grammarPanel" hidden>
@@ -713,7 +733,7 @@
     }
 
     const lessons = [
-      createLesson("greetings", "درس ۱: احوال‌پرسی و معرفی", [
+      createLesson("greetings", "درس ۱: الفبای انگلیسی، حروف ترکیبی و صداها", [
         ["hello", "سلام"], ["good morning", "صبح بخیر"],
         ["good evening", "عصر بخیر"], ["goodbye", "خداحافظ"],
         ["please", "لطفاً"], ["thank you", "متشکرم"],
@@ -1154,6 +1174,111 @@
       ]
     }));
     lessons.push(...extraLessons.slice(0, 19), numberLesson, ...grammarLessons, structuresLesson);
+    const alphabetLesson = lessons.find(lesson => lesson.id === "greetings");
+    const englishLetters = [
+      ["A", "ei"], ["B", "bi"], ["C", "si"], ["D", "di"], ["E", "i"],
+      ["F", "ef"], ["G", "ji"], ["H", "eich"], ["I", "ai"], ["J", "jei"],
+      ["K", "kei"], ["L", "el"], ["M", "em"], ["N", "en"], ["O", "ou"],
+      ["P", "pi"], ["Q", "kyu"], ["R", "ar"], ["S", "es"], ["T", "ti"],
+      ["U", "yu"], ["V", "vi"], ["W", "double-u"], ["X", "eks"],
+      ["Y", "wai"], ["Z", "zi / zed"]
+    ].map(([letter, name]) => ({
+      letter,
+      name,
+      vowel: "AEIOU".includes(letter),
+      sound: `${letter.toLowerCase()} — ${name}`
+    }));
+    const alphabetCombinations = [
+      { letters: "sh", sound: "/ʃ/، ش", examples: [["ship", "کشتی"], ["fish", "ماهی"]] },
+      { letters: "ch", sound: "/tʃ/، چ", examples: [["chair", "صندلی"], ["teacher", "معلم"]] },
+      { letters: "th", sound: "/θ/ یا /ð/", examples: [["think", "فکر کردن"], ["this", "این"]] },
+      { letters: "ph", sound: "/f/، ف", examples: [["phone", "تلفن"], ["photo", "عکس"]] },
+      { letters: "wh", sound: "معمولاً /w/، و", examples: [["what", "چه"], ["when", "چه‌وقت"]] },
+      { letters: "ck", sound: "/k/، ک", examples: [["clock", "ساعت"], ["black", "سیاه"]] },
+      { letters: "ng", sound: "/ŋ/، صدای پایانی انگ", examples: [["sing", "آواز خواندن"], ["long", "بلند"]] },
+      { letters: "ee", sound: "/iː/، ای کشیده", examples: [["green", "سبز"], ["see", "دیدن"]] },
+      { letters: "oo", sound: "/uː/ یا /ʊ/", examples: [["moon", "ماه"], ["book", "کتاب"]] },
+      { letters: "ea", sound: "/iː/ یا /ɛ/", examples: [["eat", "خوردن"], ["bread", "نان"]] },
+      { letters: "ai", sound: "/eɪ/، اِی", examples: [["train", "قطار"], ["rain", "باران"]] },
+      { letters: "oa", sound: "/oʊ/، اُو", examples: [["boat", "قایق"], ["road", "جاده"]] }
+    ];
+    const alphabetVocabulary = englishLetters.map(({ letter, name, vowel }) => [
+      letter,
+      `حرف ${letter}؛ نام آن ${name}${vowel ? "؛ حرف صدادار" : "؛ حرف بی‌صدا"}`
+    ]);
+    const alphabetSentences = [
+      ["The English alphabet has twenty-six letters.", "الفبای انگلیسی بیست‌وشش حرف دارد."],
+      ["The first letter is A, and the last letter is Z.", "اولین حرف A و آخرین حرف Z است."],
+      ["A, E, I, O, and U are the main vowel letters.", "A، E، I، O و U حروف صدادار اصلی هستند."],
+      ["The other twenty-one letters are consonants.", "بیست‌ویک حرف دیگر بی‌صدا هستند."],
+      ["The letter Y can be a vowel in my.", "حرف Y در واژهٔ my می‌تواند صدادار باشد."],
+      ["The letter Y is a consonant in yes.", "حرف Y در واژهٔ yes بی‌صدا است."],
+      ["The letters sh make the sound in ship.", "ترکیب sh صدای به‌کاررفته در ship را می‌دهد."],
+      ["A ship is a large boat.", "کشتی، قایق بزرگی است."],
+      ["The letters ch begin the word chair.", "ترکیب ch در آغاز واژهٔ chair می‌آید."],
+      ["The letters th have two common sounds.", "ترکیب th دو صدای رایج دارد."],
+      ["The letters ph sound like f in phone.", "ترکیب ph در phone صدای f می‌دهد."],
+      ["The letters ee have a long sound in green.", "ترکیب ee در green صدای کشیده دارد."],
+      ["The letters oo sound different in moon and book.", "ترکیب oo در moon و book دو صدای متفاوت دارد."],
+      ["The letters ea sound different in sea and bread.", "ترکیب ea در sea و bread دو صدای متفاوت دارد."],
+      ["The letters ai make the sound in train.", "ترکیب ai صدای به‌کاررفته در train را می‌دهد."]
+    ];
+    alphabetLesson.alphabet = { letters: englishLetters, combinations: alphabetCombinations };
+    alphabetLesson.vocabulary = [...new Map(
+      [...alphabetVocabulary, ...alphabetLesson.vocabulary]
+        .map(([word, meaning]) => [word.toLocaleLowerCase(), [word, meaning]])
+    ).values()];
+    alphabetLesson.sentences = [...alphabetSentences, ...alphabetLesson.sentences.slice(0, 15)];
+    alphabetLesson.cards = Array.from({ length: Math.ceil(alphabetLesson.vocabulary.length / 2) }, (_, index) => ({
+      words: alphabetLesson.vocabulary.slice(index * 2, index * 2 + 2).map(([word, meaning]) => ({ word, meaning })),
+      sentence: alphabetLesson.sentences[index % alphabetLesson.sentences.length]
+    }));
+    const alphabetChoices = (answer, otherAnswers, correctIndex) => {
+      const options = otherAnswers.slice(0, 3);
+      options.splice(correctIndex, 0, answer);
+      return { options, correct: correctIndex };
+    };
+    alphabetLesson.quizzes = Array.from({ length: 26 }, (_, index) => {
+      const answer = englishLetters[index].letter;
+      const question = index === 0
+        ? "What is the first letter of the English alphabet?"
+        : `Which letter comes after ${englishLetters[index - 1].letter}?`;
+      const otherAnswers = [1, 2, 3].map(offset =>
+        englishLetters[(index + offset) % englishLetters.length].letter
+      );
+      const { options, correct } = alphabetChoices(answer, otherAnswers, index % 4);
+      return { question, options, correct, explain: `The correct letter is ${answer}.`, word: answer };
+    });
+    alphabetLesson.quizzes.push(
+      {
+        question: "Which set shows the five main vowel letters?",
+        options: ["A, E, I, O, U", "B, C, D, F, G", "A, B, C, D, E", "R, S, T, V, W"],
+        correct: 0,
+        explain: "The five main vowel letters are A, E, I, O, and U.",
+        word: "A E I O U"
+      },
+      {
+        question: "Which word begins with a consonant sound?",
+        options: ["book", "apple", "egg", "orange"],
+        correct: 0,
+        explain: "Book begins with the consonant letter B.",
+        word: "book"
+      },
+      {
+        question: "Which letter combination makes the /ʃ/ sound as in ship?",
+        options: ["sh", "ch", "th", "ph"],
+        correct: 0,
+        explain: "Sh in ship makes the /ʃ/ sound.",
+        word: "ship"
+      },
+      {
+        question: "Which letter combination makes the /tʃ/ sound as in chair?",
+        options: ["ch", "sh", "ph", "th"],
+        correct: 0,
+        explain: "Ch in chair makes the /tʃ/ sound.",
+        word: "chair"
+      }
+    );
     [...grammarLessons, structuresLesson].forEach(lesson => {
       lesson.grammar.forEach(([name]) => {
         if (1 + (extraGrammarExamples.get(name)?.length || 0) < 5) {
@@ -1198,6 +1323,11 @@
           : null
       );
     });
+    const CONTENT_REVISION = "alphabet-lesson-v1";
+    if (savedState?.contentRevision !== CONTENT_REVISION) {
+      state.quizAnswers.greetings = Array(30).fill(null);
+    }
+    state.contentRevision = CONTENT_REVISION;
     state.completed = lessons
       .filter(lesson => state.quizAnswers[lesson.id].every(answer => answer !== null))
       .map(lesson => lesson.id);
@@ -1346,6 +1476,46 @@
       const answers = state.quizAnswers[lesson.id];
       const selectedAnswer = answers[state.quizIndex];
       lessonTitleEl.textContent = displayLessonTitle(lesson);
+      const alphabetPanel = document.getElementById("alphabetPanel");
+      alphabetPanel.hidden = !lesson.alphabet;
+      if (lesson.alphabet) {
+        const lettersList = document.getElementById("alphabetLetters");
+        lettersList.innerHTML = "";
+        lesson.alphabet.letters.forEach(({ letter, name, vowel }) => {
+          const item = document.createElement("div");
+          item.className = "alphabet-item";
+          const label = document.createElement("span");
+          label.innerHTML = `<span class="alphabet-letter">${letter} ${letter.toLowerCase()}</span> — ${name} · ${vowel ? "صدادار" : "بی‌صدا"}`;
+          const audio = document.createElement("button");
+          audio.type = "button";
+          audio.className = "btn btn-secondary";
+          audio.textContent = "🔊";
+          audio.setAttribute("aria-label", `پخش نام حرف ${letter}`);
+          audio.onclick = () => speakText(letter, 1);
+          item.append(label, audio);
+          lettersList.appendChild(item);
+        });
+        const combinationsList = document.getElementById("alphabetCombinations");
+        combinationsList.innerHTML = "";
+        lesson.alphabet.combinations.forEach(({ letters, sound, examples }) => {
+          const item = document.createElement("div");
+          item.className = "alphabet-item";
+          const content = document.createElement("div");
+          const heading = document.createElement("div");
+          heading.innerHTML = `<span class="alphabet-combination">${letters}</span> — ${sound}`;
+          const examplesText = document.createElement("div");
+          examplesText.textContent = examples.map(([word, meaning]) => `${word} (${meaning})`).join(" · ");
+          content.append(heading, examplesText);
+          const audio = document.createElement("button");
+          audio.type = "button";
+          audio.className = "btn btn-secondary";
+          audio.textContent = "🔊";
+          audio.setAttribute("aria-label", `پخش نمونه‌های ${letters}`);
+          audio.onclick = () => speakText(examples.map(([word]) => word).join(". "), 1);
+          item.append(content, audio);
+          combinationsList.appendChild(item);
+        });
+      }
       const flashcardEl = document.getElementById("flashcard");
       flashcardEl.dataset.tone = tone;
       document.getElementById("cardCount").textContent = `کارت ${state.cardIndex + 1} از ${lesson.cards.length}`;
@@ -1433,18 +1603,6 @@
       );
       document.getElementById("writingFeedback").textContent = "";
       document.getElementById("speakingFeedback").textContent = "";
-      document.getElementById("vocabularyCount").textContent = `${lesson.vocabulary.length} واژه`;
-      const vocabularyList = document.getElementById("vocabularyList");
-      vocabularyList.innerHTML = "";
-      lesson.vocabulary.forEach(([word, meaning]) => {
-        const item = document.createElement("div");
-        item.className = "vocabulary-item";
-        const term = document.createElement("span");
-        term.className = "vocabulary-word first-use";
-        term.textContent = word;
-        item.append(term, document.createTextNode(` — ${meaning}`));
-        vocabularyList.appendChild(item);
-      });
       const grammarPanel = document.getElementById("grammarPanel");
       grammarPanel.hidden = !lesson.grammar;
       const grammarContent = document.getElementById("grammarContent");
@@ -1660,6 +1818,9 @@
       const lesson = lessons[state.lessonIndex];
       const card = lesson.cards[state.cardIndex];
       speakText(card.words[0].word, 1);
+    };
+    document.getElementById("playAlphabetBtn").onclick = () => {
+      speakText(lessons.find(lesson => lesson.id === "greetings").alphabet.letters.map(({ letter }) => letter).join(", "), 1);
     };
     document.getElementById("speakSlowBtn").onclick = () => {
       const lesson = lessons[state.lessonIndex];
