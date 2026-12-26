@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آکادمی زبان‌آموزی دایان | وب‌اپلیکیشن تعاملی</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0ea5e9;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--accent));
+      color: #fff;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+
+    main {
+      max-width: 920px;
+      margin: 20px auto 48px;
+      padding: 0 14px;
+    }
+
+    .progress-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.3s ease;
+    }
+
+    .lessons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .lesson-btn {
+      text-align: right;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--text);
+    }
+
+    .lesson-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .lesson-btn.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .flashcard {
+      direction: ltr;
+      background: linear-gradient(180deg, #f8fafc, #eef2ff);
+      border: 1.5px solid #c7d2fe;
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .word {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .ipa {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .meaning {
+      direction: rtl;
+      font-size: 1.05rem;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button.btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .option-btn {
+      text-align: right;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .option-btn.correct {
+      background: #dcfce7;
+      border-color: var(--success);
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 600;
+      min-height: 24px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>آکادمی زبان‌آموزی دایان</h1>
+        <p>وب‌اپلیکیشن تعاملی • سازگار با موبایل و کامپیوتر</p>
+      </div>
+      <div class="stats">
+        <span class="pill" id="scorePill">امتیاز: ۰</span>
+        <span class="pill" id="donePill">تکمیل‌شده: ۰/۳</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="progress-wrap">
+      <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+        <span>پیشرفت کلی یادگیری</span>
+        <span id="progressText">۰٪</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <section class="lessons" id="lessonTabs"></section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 id="lessonTitle">فلش‌کارت تعاملی</h2>
+        <button class="btn btn-secondary" id="speakBtn" type="button">🔊 تلفظ صوتی</button>
+      </div>
+
+      <div class="flashcard" id="flashcard" title="برای دیدن معنی کلیک کنید">
+        <div class="word" id="cardWord"></div>
+        <div class="ipa" id="cardIpa"></div>
+        <div class="meaning" id="cardMeaning" style="display:none;"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-secondary" id="flipBtn" type="button">نمایش / مخفی کردن معنی</button>
+        <button class="btn btn-primary" id="nextCardBtn" type="button">کارت بعدی</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>آزمون کوتاه درس</h2>
+      </div>
+      <div id="quizQuestion" style="font-weight:600;"></div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="feedback" id="quizFeedback"></div>
+    </section>
+  </main>
+
+  <script>
+    const lessons = [
+      {
+        id: "greetings",
+        title: "درس ۱: احوال‌پرسی و معرفی",
+        cards: [
+          { word: "Nice to meet you", ipa: "/naɪs tuː miːt juː/", meaning: "از آشنایی با شما خوشوقتم" },
+          { word: "Where are you from?", ipa: "/weər ɑːr juː frʌm/", meaning: "اهل کجا هستید؟" },
+          { word: "Could you repeat that?", ipa: "/kʊd juː rɪˈpiːt ðæt/", meaning: "ممکن است آن را تکرار کنید؟" }
+        ],
+        quiz: {
+          q: "وقتی می‌خواهید محترمانه از کسی بخواهید جمله‌ای را دوباره بگوید، چه می‌گویید؟",
+          options: [
+            "Could you repeat that?",
+            "Where are you from?",
+            "Good night, see you later."
+          ],
+          correct: 0,
+          explain: "عبارت Could you repeat that? مؤدبانه‌ترین راه برای درخواست تکرار است."
+        }
+      },
+      {
+        id: "grammar",
+        title: "درس ۲: گرامر کاربردی (Present Simple)",
+        cards: [
+          { word: "She practices every day", ipa: "/ʃiː ˈpræktɪsɪz ˈevri deɪ/", meaning: "او هر روز تمرین می‌کند (سوم شخص مفرد + s)" },
+          { word: "I don't understand", ipa: "/aɪ doʊnt ˌʌndərˈstænd/", meaning: "متوجه نمی‌شوم" },
+          { word: "Do you speak English?", ipa: "/duː juː spiːk ˈɪŋɡlɪʃ/", meaning: "آیا انگلیسی صحبت می‌کنید؟" }
+        ],
+        quiz: {
+          q: "جای خالی را کامل کنید: He ____ to class on Tuesdays.",
+          options: ["go", "goes", "going"],
+          correct: 1,
+          explain: "در زمان حال ساده برای He/She/It از فعل همراه با es/s استفاده می‌کنیم: goes."
+        }
+      },
+      {
+        id: "travel",
+        title: "درس ۳: سفر و مسیر یابی",
+        cards: [
+          { word: "Turn left at the corner", ipa: "/tɜːrn left æt ðə ˈkɔːrnər/", meaning: "سرِ نبش به چپ بپیچید" },
+          { word: "How much is this ticket?", ipa: "/haʊ mʌtʃ ɪz ðɪs ˈtɪkɪt/", meaning: "این بلیت چقدر است؟" },
+          { word: "Excuse me, where is the station?", ipa: "/ɪkˈskjuːz miː weər ɪz ðə ˈsteɪʃn/", meaning: "ببخشید، ایستگاه کجاست؟" }
+        ],
+        quiz: {
+          q: "معنی عبارت Turn left at the corner چیست؟",
+          options: [
+            "مستقیم به سمت ایستگاه بروید",
+            "سرِ نبش به چپ بپیچید",
+            "بلیت را رزرو کنید"
+          ],
+          correct: 1,
+          explain: "Turn left at the corner یعنی سرِ نبش به چپ بپیچید."
+        }
+      }
+    ];
+
+    const STORAGE_KEY = "dayan_academy_state_v1";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      lessonIndex: 0,
+      cardIndex: 0,
+      showMeaning: false,
+      score: 0,
+      completed: []
+    };
+
+    const lessonTabsEl = document.getElementById("lessonTabs");
+    const cardWordEl = document.getElementById("cardWord");
+    const cardIpaEl = document.getElementById("cardIpa");
+    const cardMeaningEl = document.getElementById("cardMeaning");
+    const lessonTitleEl = document.getElementById("lessonTitle");
+    const quizQuestionEl = document.getElementById("quizQuestion");
+    const quizOptionsEl = document.getElementById("quizOptions");
+    const quizFeedbackEl = document.getElementById("quizFeedback");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderStats() {
+      const doneCount = state.completed.length;
+      const pct = Math.round((doneCount / lessons.length) * 100);
+      document.getElementById("scorePill").textContent = `امتیاز: ${state.score}`;
+      document.getElementById("donePill").textContent = `تکمیل‌شده: ${doneCount}/${lessons.length}`;
+      document.getElementById("progressText").textContent = `${pct}٪`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function renderTabs() {
+      lessonTabsEl.innerHTML = "";
+      lessons.forEach((lesson, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `lesson-btn ${idx === state.lessonIndex ? "active" : ""}`;
+        const isDone = state.completed.includes(lesson.id) ? " ✓" : "";
+        btn.innerHTML = `<strong>${lesson.title}${isDone}</strong><div style="font-size:0.82rem;color:#64748b;">${lesson.cards.length} فلش‌کارت + آزمون</div>`;
+        btn.onclick = () => {
+          state.lessonIndex = idx;
+          state.cardIndex = 0;
+          state.showMeaning = false;
+          saveState();
+          render();
+        };
+        lessonTabsEl.appendChild(btn);
+      });
+    }
+
+    function renderCardAndQuiz() {
+      const lesson = lessons[state.lessonIndex];
+      const card = lesson.cards[state.cardIndex % lesson.cards.length];
+      lessonTitleEl.textContent = lesson.title;
+      cardWordEl.textContent = card.word;
+      cardIpaEl.textContent = card.ipa;
+      cardMeaningEl.textContent = card.meaning;
+      cardMeaningEl.style.display = state.showMeaning ? "block" : "none";
+
+      quizQuestionEl.textContent = lesson.quiz.q;
+      quizFeedbackEl.textContent = "";
+      quizOptionsEl.innerHTML = "";
+
+      lesson.quiz.options.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "option-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          document.querySelectorAll(".option-btn").forEach(el => el.disabled = true);
+          if (i === lesson.quiz.correct) {
+            b.classList.add("correct");
+            quizFeedbackEl.style.color = "var(--success)";
+            quizFeedbackEl.textContent = "آفرین! " + lesson.quiz.explain;
+            if (!state.completed.includes(lesson.id)) {
+              state.completed.push(lesson.id);
+              state.score += 10;
+            }
+          } else {
+            b.classList.add("wrong");
+            quizOptionsEl.children[lesson.quiz.correct].classList.add("correct");
+            quizFeedbackEl.style.color = "var(--danger)";
+            quizFeedbackEl.textContent = "نزدیک بود. " + lesson.quiz.explain;
+          }
+          saveState();
+          renderStats();
+          renderTabs();
+        };
+        quizOptionsEl.appendChild(b);
+      });
+    }
+
+    function render() {
+      renderStats();
+      renderTabs();
+      renderCardAndQuiz();
+    }
+
+    document.getElementById("flipBtn").onclick = () => {
+      state.showMeaning = !state.showMeaning;
+      saveState();
+      renderCardAndQuiz();
+    };
+    document.getElementById("flashcard").onclick = () => {
+      state.showMeaning = !state.showMeaning;
+      saveState();
+      renderCardAndQuiz();
+    };
+    document.getElementById("nextCardBtn").onclick = () => {
+      const lesson = lessons[state.lessonIndex];
+      state.cardIndex = (state.cardIndex + 1) % lesson.cards.length;
+      state.showMeaning = false;
+      saveState();
+      renderCardAndQuiz();
+    };
+    document.getElementById("speakBtn").onclick = () => {
+      const lesson = lessons[state.lessonIndex];
+      const card = lesson.cards[state.cardIndex % lesson.cards.length];
+      if ("speechSynthesis" in window) {
+        const utter = new SpeechSynthesisUtterance(card.word);
+        utter.lang = "en-US";
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+      }
+    };
+
+    render();
+  </script>
+</body>
+</html>
