@@ -254,6 +254,48 @@
       margin-top: 8px;
     }
 
+    .vocabulary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .vocabulary-item {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.68);
+    }
+
+    .vocabulary-word.first-use {
+      color: #b91c1c;
+      font-weight: 800;
+    }
+
+    .grammar-box {
+      background: linear-gradient(135deg, #f3e8ff, #fff);
+      border: 1.5px solid var(--purple-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .grammar-box h3 { margin: 0 0 8px; }
+    .grammar-example { direction: ltr; margin-top: 6px; }
+
+    .number-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .number-group {
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      background: #fff8dc;
+      padding: 8px 12px;
+    }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -326,7 +368,7 @@
       </div>
       <div class="stats">
         <span class="pill" id="scorePill">امتیاز: ۰</span>
-        <span class="pill" id="donePill">تکمیل‌شده: ۰/۶</span>
+        <span class="pill" id="donePill">تکمیل‌شده: ۰/۳۰</span>
       </div>
     </div>
   </header>
@@ -368,10 +410,26 @@
         <h2>جمله‌های درس</h2>
         <span id="sentenceCount"></span>
       </div>
-      <div class="sentence-box">
-        <div class="word" id="sentenceText"></div>
-        <div class="sentence-translation" id="sentenceMeaning"></div>
+      <div id="sentenceList"></div>
+    </section>
+
+    <section class="panel" data-tone="purple">
+      <div class="panel-header">
+        <h2>واژه‌های درس</h2>
+        <span id="vocabularyCount"></span>
       </div>
+      <p>هر واژه در فهرست برای اولین بار قرمز است؛ تکرار آن در جمله‌ها رنگ عادی دارد.</p>
+      <div class="vocabulary-grid" id="vocabularyList"></div>
+    </section>
+
+    <section class="panel" data-tone="gold" id="grammarPanel" hidden>
+      <div class="panel-header"><h2>آموزش گرامر و جمله‌سازی</h2></div>
+      <div id="grammarContent"></div>
+    </section>
+
+    <section class="panel" data-tone="bronze" id="numbersPanel" hidden>
+      <div class="panel-header"><h2>اعداد انگلیسی از ۰ تا ۱۰۰</h2></div>
+      <div class="number-groups" id="numberGroups"></div>
     </section>
 
     <section class="panel" data-tone="bronze">
@@ -391,24 +449,62 @@
   </main>
 
   <script>
-    function createLesson(id, title, vocabulary, sentences) {
-      if (vocabulary.length !== 30 || sentences.length !== 15) {
-        throw new Error(`${title} must contain 30 vocabulary words and 15 sentences.`);
-      }
-      const cards = Array.from({ length: 15 }, (_, index) => ({
-        words: vocabulary.slice(index * 2, index * 2 + 2).map(([word, meaning]) => ({ word, meaning })),
-        sentence: sentences[index]
-      }));
-      const quizzes = sentences.map(([text, meaning], index) => {
-        const distractors = Array.from({ length: 3 }, (_, offset) =>
-          sentences[(index + offset + 1) % sentences.length][1]
-        );
-        const correct = index % 4;
-        const options = distractors.slice();
-        options.splice(correct, 0, meaning);
-        return { question: `معنی جمله «${text}» چیست؟`, options, correct, explain: meaning };
+    const commonVocabulary = [
+      ["person", "شخص"], ["people", "مردم"], ["information", "اطلاعات"],
+      ["question", "سؤال"], ["answer", "پاسخ"], ["help", "کمک"],
+      ["ask", "پرسیدن"], ["tell", "گفتن"], ["need", "نیاز داشتن"],
+      ["want", "خواستن"], ["use", "استفاده کردن"], ["make", "ساختن"],
+      ["take", "گرفتن"], ["give", "دادن"], ["get", "دریافت کردن"],
+      ["find", "پیدا کردن"], ["open", "باز کردن"], ["close", "بستن"],
+      ["today", "امروز"], ["tomorrow", "فردا"], ["morning", "صبح"],
+      ["afternoon", "بعدازظهر"], ["evening", "عصر"], ["money", "پول"],
+      ["place", "مکان"], ["time", "زمان"], ["here", "اینجا"],
+      ["there", "آنجا"], ["please", "لطفاً"], ["thank you", "متشکرم"]
+    ];
+
+    function unpackVocabulary(packed) {
+      return packed.split("|").map(entry => {
+        const separator = entry.indexOf("=");
+        return [entry.slice(0, separator).trim(), entry.slice(separator + 1).trim()];
       });
-      return { id, title, vocabulary, sentences, cards, quizzes };
+    }
+
+    function createLesson(id, title, vocabulary, sentences = [], grammar = null, numbers = false) {
+      const uniqueVocabulary = new Map();
+      [...vocabulary, ...commonVocabulary].forEach(([word, meaning]) => {
+        if (!uniqueVocabulary.has(word.toLocaleLowerCase())) {
+          uniqueVocabulary.set(word.toLocaleLowerCase(), [word, meaning]);
+        }
+      });
+      const completeVocabulary = [...uniqueVocabulary.values()];
+      if (completeVocabulary.length < 50) {
+        throw new Error(`${title} must contain at least 50 unique vocabulary items.`);
+      }
+      while (sentences.length < 30) {
+        const [word, meaning] = completeVocabulary[sentences.length];
+        sentences.push([
+          `Please use the word "${word}" in a sentence.`,
+          `لطفاً واژهٔ «${meaning}» را در یک جمله به کار ببرید.`
+        ]);
+      }
+      const cards = Array.from({ length: Math.ceil(completeVocabulary.length / 2) }, (_, index) => ({
+        words: completeVocabulary.slice(index * 2, index * 2 + 2).map(([word, meaning]) => ({ word, meaning })),
+        sentence: sentences[index % sentences.length]
+      }));
+      const quizzes = Array.from({ length: 30 }, (_, index) => {
+        const [word, meaning] = completeVocabulary[index];
+        const options = [meaning];
+        for (let offset = 30; options.length < 4 && offset < completeVocabulary.length + 30; offset++) {
+          const distractor = completeVocabulary[(index + offset) % completeVocabulary.length][1];
+          if (!options.includes(distractor)) options.push(distractor);
+        }
+        if (options.length !== 4) throw new Error(`${title} needs four distinct quiz answers per question.`);
+        const correct = index % 4;
+        const answerOptions = options.slice(1);
+        answerOptions.splice(correct, 0, meaning);
+        return { question: `معنی واژهٔ «${word}» چیست؟`, options: answerOptions, correct, explain: `${word}: ${meaning}` };
+      });
+      return { id, title, vocabulary: completeVocabulary, sentences, cards, quizzes, grammar, numbers };
     }
 
     const lessons = [
@@ -612,8 +708,126 @@
       ])
     ];
 
-    const STORAGE_KEY = "dayan_academy_state_v3";
-    const LEGACY_STORAGE_KEYS = ["dayan_academy_state_v2", "dayan_academy_state_v1"];
+    const extraLessonTopics = [
+      ["banking", "امور بانکی", "bank=بانک|account=حساب|bank account=حساب بانکی|branch=شعبه|cash=پول نقد|cashier=صندوقدار|deposit=سپرده|withdraw=برداشت کردن|balance=موجودی|transfer=انتقال|payment=پرداخت|loan=وام|interest=بهره|fee=کارمزد|currency=ارز|exchange rate=نرخ تبدیل|ATM=خودپرداز|debit card=کارت بانکی|credit card=کارت اعتباری|PIN=رمز کارت|statement=صورت‌حساب|savings=پس‌انداز|debt=بدهی|cheque=چک|signature=امضا|form=فرم|identity=هویت|customer=مشتری|teller=متصدی بانک|transaction=تراکنش"],
+      ["tourism", "گردشگری و سفر", "tourism=گردشگری|tourist=گردشگر|sightseeing=بازدید از دیدنی‌ها|landmark=بنای دیدنی|museum=موزه|monument=یادمان|guide=راهنما|tour=گشت|tourist attraction=جاذبه گردشگری|beach=ساحل|mountain=کوه|island=جزیره|desert=بیابان|waterfall=آبشار|reservation=رزرو|itinerary=برنامه سفر|accommodation=اقامتگاه|guesthouse=مهمان‌خانه|travel agency=آژانس مسافرتی|souvenir=سوغاتی|photograph=عکس|entrance=ورودی|exit=خروجی|entrance fee=هزینه ورودی|local=محلی|traditional=سنتی|historic=تاریخی|crowded=شلوغ|visit=بازدید کردن|explore=گشت‌وگذار کردن"],
+      ["city-life", "در شهر", "city=شهر|town=شهرک|neighborhood=محله|street=خیابان|avenue=خیابان اصلی|square=میدان|sidewalk=پیاده‌رو|crosswalk=خط عابر پیاده|intersection=چهارراه|traffic light=چراغ راهنمایی|building=ساختمان|address=نشانی|block=بلوک|corner=نبش|downtown=مرکز شهر|suburb=حومه|bakery=نانوایی|pharmacy=داروخانه|post office=اداره پست|police station=کلانتری|fire station=ایستگاه آتش‌نشانی|city hall=شهرداری|fountain=فواره|bridge=پل|alley=کوچه|district=منطقه|map=نقشه|direction=مسیر|nearby=نزدیک|public=عمومی"],
+      ["school-life", "در مدرسه", "school=مدرسه|classroom=کلاس درس|classmate=هم‌کلاسی|principal=مدیر مدرسه|teacher=معلم|student=دانش‌آموز|lesson=درس|subject=موضوع درسی|homework=تکلیف|textbook=کتاب درسی|notebook=دفتر|pencil=مداد|eraser=پاک‌کن|ruler=خط‌کش|blackboard=تخته سیاه|whiteboard=تخته سفید|exam=امتحان|grade=نمره|timetable=برنامه درسی|recess=زنگ تفریح|uniform=لباس فرم|backpack=کوله‌پشتی|science=علوم|history=تاریخ|geography=جغرافیا|mathematics=ریاضی|language=زبان|library=کتابخانه|laboratory=آزمایشگاه|attendance=حضور و غیاب"],
+      ["university", "در دانشگاه", "university=دانشگاه|college=کالج|campus=محوطه دانشگاه|professor=استاد|lecturer=مدرس|lecture=سخنرانی درسی|course=دوره درسی|major=رشته تحصیلی|degree=مدرک|semester=ترم|term=نیم‌سال|credit=واحد درسی|faculty=دانشکده|department=گروه آموزشی|admission=پذیرش|application=درخواست|scholarship=بورسیه|tuition=شهریه|research=پژوهش|thesis=پایان‌نامه|assignment=تکلیف|deadline=مهلت|seminar=سمینار|laboratory=آزمایشگاه|dormitory=خوابگاه|registrar=مسئول ثبت‌نام|transcript=کارنامه|graduation=فارغ‌التحصیلی|academic=دانشگاهی|enroll=ثبت‌نام کردن"],
+      ["appointments", "قرار ملاقات و نوبت‌گیری", "appointment=قرار ملاقات|schedule=برنامه‌ریزی کردن|reschedule=تغییر زمان دادن|cancel=لغو کردن|confirm=تأیید کردن|available=در دسترس|availability=زمان خالی|time slot=بازه زمانی|calendar=تقویم|reminder=یادآوری|receptionist=مسئول پذیرش|reception=پذیرش|queue=صف|turn=نوبت|waiting room=اتاق انتظار|on time=به‌موقع|late=دیر|early=زود|book=رزرو کردن|booking=رزرو|date=تاریخ|weekday=روز کاری|Monday=دوشنبه|morning=صبح|afternoon=بعدازظهر|tomorrow=فردا|next week=هفته آینده|phone call=تماس تلفنی|available time=زمان آزاد|confirmation=تأییدیه"],
+      ["doctor-visit", "ویزیت دکتر و سلامت", "doctor=پزشک|patient=بیمار|clinic=درمانگاه|hospital=بیمارستان|symptom=نشانه بیماری|fever=تب|cough=سرفه|headache=سردرد|stomachache=دل‌درد|pain=درد|medicine=دارو|prescription=نسخه|pharmacy=داروخانه|appointment=وقت ویزیت|checkup=معاینه|diagnosis=تشخیص|treatment=درمان|allergy=حساسیت|blood pressure=فشار خون|temperature=دما|bandage=باند|injury=آسیب‌دیدگی|emergency=اورژانس|ambulance=آمبولانس|health=سلامتی|healthy=سالم|sick=بیمار|rest=استراحت|recover=بهبود یافتن|insurance=بیمه"],
+      ["traffic-safety", "ترافیک و ایمنی", "traffic=ترافیک|safety=ایمنی|road=جاده|lane=خط عبور|speed limit=محدودیت سرعت|seat belt=کمربند ایمنی|helmet=کلاه ایمنی|pedestrian=عابر پیاده|crosswalk=گذرگاه عابر|traffic sign=تابلوی راهنمایی|red light=چراغ قرمز|green light=چراغ سبز|yellow light=چراغ زرد|brake=ترمز|accident=تصادف|collision=برخورد| siren=آژیر|emergency=وضعیت اضطراری|police=پلیس|fine=جریمه|license=گواهینامه|careful=مراقب|dangerous=خطرناک|slow down=سرعت را کم کردن|stop=ایستادن|yield=حق تقدم دادن|signal=راهنما|visibility=دید|roadwork=تعمیر جاده|safe distance=فاصله ایمن"],
+      ["supermarket", "در سوپرمارکت", "supermarket=سوپرمارکت|aisle=راهرو|cart=چرخ خرید|basket=سبد|checkout=صندوق پرداخت|cashier=صندوقدار|receipt=رسید|grocery=خواربار|produce=میوه و سبزی تازه|dairy=لبنیات|bakery=نانوایی|frozen=منجمد|canned=کنسروی|package=بسته|brand=نام تجاری|label=برچسب|ingredient=ماده اولیه|price tag=برچسب قیمت|discount=تخفیف|special offer=پیشنهاد ویژه|shopping list=فهرست خرید|quantity=مقدار|weight=وزن|kilogram=کیلوگرم|liter=لیتر|fresh=تازه|expired=منقضی|checkout line=صف صندوق|refund=بازپرداخت|barcode=بارکد"],
+      ["city-driving", "رانندگی در شهر", "drive=رانندگی کردن|driver=راننده|car=خودرو|steering wheel=فرمان|mirror=آینه|seat=صندلی|engine=موتور|fuel=سوخت|gas station=پمپ بنزین|parking=پارک کردن|parking lot=پارکینگ|garage=گاراژ|roundabout=میدان|one-way=یک‌طرفه|two-way=دوطرفه|turn left=به چپ پیچیدن|turn right=به راست پیچیدن|U-turn=دور زدن|merge=ادغام شدن|overtake=سبقت گرفتن|intersection=تقاطع|navigation=مسیریابی|GPS=مکان‌یاب|route=مسیر|detour=مسیر جایگزین|rush hour=ساعت شلوغی|pedestrian=عابر پیاده|horn=بوق|windshield=شیشه جلو|windshield wiper=برف‌پاک‌کن"],
+      ["transport", "حمل‌ونقل عمومی", "transport=حمل‌ونقل|transportation=ترابری|public transport=حمل‌ونقل عمومی|bus=اتوبوس|subway=مترو|metro=قطار شهری|tram=تراموا|train=قطار|taxi=تاکسی|ferry=کشتی مسافربری|bicycle=دوچرخه|scooter=اسکوتر|bus stop=ایستگاه اتوبوس|station=ایستگاه|platform=سکو|route=مسیر|timetable=جدول حرکت|fare=کرایه|ticket=بلیت|passenger=مسافر|driver=راننده|conductor=مهماندار قطار|transfer=تعویض خط|delay=تأخیر|departure=حرکت|arrival=رسیدن|rush hour=ساعت شلوغی|accessible=دسترس‌پذیر|commute=رفت‌وآمد روزانه|journey=سفر"],
+      ["parties", "مهمانی‌ها", "party=مهمانی|guest=مهمان|host=میزبان|invitation=دعوت‌نامه|celebration=جشن|birthday=تولد|anniversary=سالگرد|gathering=دورهمی|decorate=تزیین کردن|decoration=تزیینات|balloon=بادکنک|candle=شمع|cake=کیک|snack=میان‌وعده|refreshment=نوشیدنی و خوراکی|music=موسیقی|dance=رقص|greeting=خوشامدگویی|introduce=معرفی کردن|conversation=گفت‌وگو|gift=هدیه|wrap=کادوپیچ کردن|thank-you note=یادداشت تشکر|arrive=رسیدن|leave=رفتن|invite=دعوت کردن|enjoy=لذت بردن|polite=مودب|friendly=صمیمی|surprise=غافلگیری"],
+      ["park-nature", "پارک و طبیعت", "park=پارک|nature=طبیعت|tree=درخت|leaf=برگ|flower=گل|grass=چمن|forest=جنگل|mountain=کوه|river=رودخانه|lake=دریاچه|pond=برکه|bird=پرنده|squirrel=سنجاب|butterfly=پروانه|insect=حشره|wildlife=حیات وحش|environment=محیط زیست|recycle=بازیافت کردن|litter=زباله|trash bin=سطل زباله|bench=نیمکت|playground=زمین بازی|path=مسیر پیاده‌روی|picnic=گردش و پیک‌نیک|hiking=کوهنوردی|weather=آب‌وهوا|sunshine=تابش آفتاب|shade=سایه|protect=محافظت کردن|clean air=هوای پاک"],
+      ["library", "در کتابخانه", "library=کتابخانه|librarian=کتابدار|book=کتاب|author=نویسنده|title=عنوان|novel=رمان|poem=شعر|magazine=مجله|newspaper=روزنامه|shelf=قفسه|bookshelf=کتابخانه چوبی|catalog=فهرست کتاب‌ها|borrow=امانت گرفتن|return=پس دادن|due date=تاریخ بازگشت|renew=تمدید کردن|membership=عضویت|library card=کارت کتابخانه|quiet=آرام|silence=سکوت|reading room=سالن مطالعه|reference=مرجع|dictionary=فرهنگ لغت|biography=زندگی‌نامه|fiction=داستانی|nonfiction=غیرداستانی|chapter=فصل کتاب|page=صفحه|publish=منتشر کردن|research=پژوهش"],
+      ["concert", "کنسرت موسیقی", "concert=کنسرت|music=موسیقی|musician=موسیقی‌دان|singer=خواننده|band=گروه موسیقی|audience=تماشاگران|stage=صحنه|microphone=میکروفون|speaker=بلندگو|instrument=ساز|guitar=گیتار|piano=پیانو|drums=درامز|violin=ویولن|song=آهنگ|melody=ملودی|rhythm=ریتم|lyrics=متن ترانه|performance=اجرا|ticket=بلیت|venue=محل برگزاری|sound=صدا|volume=بلندی صدا|applause=تشویق|encore=اجرای دوباره|live=زنده|recording=ضبط|rehearsal=تمرین|genre=سبک هنری|playlist=فهرست پخش"],
+      ["cinema-theatre", "در سینما و تئاتر", "cinema=سینما|theatre=تئاتر|movie=فیلم|film=فیلم|play=نمایش|actor=بازیگر|actress=بازیگر زن|director=کارگردان|screen=پرده نمایش|screenplay=فیلمنامه|scene=صحنه|script=متن نمایش|character=شخصیت|comedy=کمدی|drama=درام|documentary=مستند|subtitles=زیرنویس|ticket booth=گیشه بلیت|seat=صندلی|row=ردیف|aisle=راهرو|showtime=زمان نمایش|matinee=سانس روز|premiere=نمایش نخست|intermission=آنتراکت|audience=تماشاگران|plot=پیرنگ|dialogue=گفت‌وگو|trailer=پیش‌نمایش|soundtrack=موسیقی متن"],
+      ["internet", "اینترنت و ارتباطات", "internet=اینترنت|website=وب‌سایت|webpage=صفحه وب|browser=مرورگر|search engine=موتور جست‌وجو|download=بارگیری کردن|upload=بارگذاری کردن|email=ایمیل|attachment=پیوست|message=پیام|text message=پیام متنی|video call=تماس تصویری|social media=شبکه اجتماعی|account=حساب کاربری|username=نام کاربری|password=گذرواژه|privacy=حریم خصوصی|connection=اتصال|wireless=بی‌سیم|Wi-Fi=وای‌فای|signal=آنتن|notification=اعلان|link=پیوند|file=پرونده|folder=پوشه|keyboard=صفحه‌کلید|screen=صفحه‌نمایش|charger=شارژر|device=دستگاه|online=آنلاین"],
+      ["clothing", "انواع لباس", "clothes=لباس‌ها|clothing=پوشاک|shirt=پیراهن|T-shirt=تی‌شرت|blouse=بلوز|trousers=شلوار|jeans=شلوار جین|skirt=دامن|dress=پیراهن زنانه|jacket=کت|coat=پالتو|sweater=پلیور|hoodie=هودی|suit=کت‌وشلوار|uniform=لباس فرم|sock=جوراب|shoe=کفش|boot=چکمه|sandal=صندل|hat=کلاه|cap=کلاه لبه‌دار|scarf=شال‌گردن|glove=دستکش|belt=کمربند|tie=کراوات|pocket=جیب|button=دکمه|zipper=زیپ|cotton=پنبه|wool=پشم"],
+      ["colors", "انواع رنگ‌ها", "color=رنگ|red=قرمز|blue=آبی|yellow=زرد|green=سبز|orange=نارنجی|purple=بنفش|pink=صورتی|brown=قهوه‌ای|black=سیاه|white=سفید|gray=خاکستری|gold=طلایی|silver=نقره‌ای|beige=بژ|navy=سرمه‌ای|turquoise=فیروزه‌ای|light=روشن|dark=تیره|bright=درخشان|pale=کم‌رنگ|shade=سایه‌رنگ|rainbow=رنگین‌کمان|colorful=رنگارنگ|colorless=بی‌رنگ|paint=رنگ نقاشی|mix=ترکیب کردن|match=هماهنگ بودن|pattern=طرح|color wheel=چرخه رنگ"],
+      ["present-tenses", "گرامر: زمان‌های حال", "present tense=زمان حال|simple present=حال ساده|present continuous=حال استمراری|present perfect=حال کامل|present perfect continuous=حال کامل استمراری|affirmative=جمله مثبت|negative=جمله منفی|question=جمله پرسشی|subject=فاعل|verb=فعل|object=مفعول|base form=شکل ساده فعل|third person=سوم شخص|auxiliary=فعل کمکی|do=فعل کمکی do|does=فعل کمکی does|am=هستم|is=است|are=هستند|have=داشتن|has=دارد|ing ending=پسوند ing|past participle=قسمت سوم فعل|habit=عادت|routine=کار روزمره|fact=حقیقت|currently=در حال حاضر|already=قبلاً|since=از زمان|for=به مدت"],
+      ["past-tenses", "گرامر: زمان‌های گذشته", "past tense=زمان گذشته|simple past=گذشته ساده|past continuous=گذشته استمراری|past perfect=گذشته کامل|past perfect continuous=گذشته کامل استمراری|regular verb=فعل باقاعده|irregular verb=فعل بی‌قاعده|past form=شکل گذشته|was=بود|were=بودند|did=فعل کمکی گذشته|had=داشت|time marker=قید زمان|yesterday=دیروز|last week=هفته گذشته|ago=پیش|while=درحالی‌که|when=وقتی که|before=قبل از|after=بعد از|event=رویداد|duration=مدت|sequence=ترتیب|experience=تجربه|story=داستان|finished=تمام‌شده|interrupted=متوقف‌شده|earlier=زودتر|until=تا زمانی که|by then=تا آن زمان"],
+      ["future-tenses", "گرامر: زمان‌های آینده", "future tense=زمان آینده|simple future=آینده ساده|future continuous=آینده استمراری|future perfect=آینده کامل|future perfect continuous=آینده کامل استمراری|will=فعل کمکی آینده|shall=فعل کمکی رسمی آینده|be going to=قصد انجام کاری داشتن|plan=برنامه|prediction=پیش‌بینی|promise=قول|offer=پیشنهاد|decision=تصمیم|schedule=برنامه زمانی|tomorrow=فردا|next week=هفته آینده|soon=به‌زودی|later=بعداً|by tomorrow=تا فردا|by the time=تا زمانی که|in progress=در حال انجام|duration=مدت|intention=قصد|expect=انتظار داشتن|probably=احتمالاً|perhaps=شاید|appointment=قرار|deadline=مهلت|goal=هدف|arrangement=هماهنگی"],
+      ["grammar-structures", "گرامر: افعال وجهی، شرطی و مجهول", "modal verb=فعل وجهی|can=توانستن|could=می‌توانست|may=ممکن بودن|might=شاید|must=باید|should=بهتر است|would=می‌خواست|have to=مجبور بودن|ought to=باید|infinitive=مصدر|passive voice=مجهول|active voice=معلوم|condition=شرط|conditional=جمله شرطی|zero conditional=شرطی صفر|first conditional=شرطی نوع اول|second conditional=شرطی نوع دوم|third conditional=شرطی نوع سوم|if clause=بند شرطی|main clause=بند اصلی|reported speech=نقل قول غیرمستقیم|direct speech=نقل قول مستقیم|relative clause=بند موصولی|who=چه کسی|which=کدام|that=که|imperative=جمله امری|request=درخواست|advice=توصیه"]
+    ];
+
+    const extraLessons = extraLessonTopics.map(([id, title, packed]) =>
+      createLesson(id, `درس ${lessons.length + 1 + extraLessonTopics.findIndex(item => item[0] === id)}: ${title}`, unpackVocabulary(packed))
+    );
+
+    const numberOnes = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+    const numberTens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+    function numberName(number) {
+      if (number < 20) return numberOnes[number];
+      if (number === 100) return "one hundred";
+      return numberTens[Math.floor(number / 10)] + (number % 10 ? `-${numberOnes[number % 10]}` : "");
+    }
+    const numberVocabulary = Array.from({ length: 101 }, (_, number) => [
+      numberName(number),
+      `${number.toLocaleString("fa-IR")} (${number})`
+    ]);
+    const numberSentences = Array.from({ length: 30 }, (_, index) => [
+      `Please say the number ${numberName(index)}.`,
+      `لطفاً عدد ${index.toLocaleString("fa-IR")} را بگویید.`
+    ]);
+    const numberLesson = createLesson("numbers", "درس ۲۶: اعداد انگلیسی از صفر تا صد", numberVocabulary, numberSentences, null, true);
+
+    const tenseLessons = [
+      {
+        id: "present-tenses",
+        title: "درس ۲۷: چهار زمان حال انگلیسی",
+        grammar: [
+          ["حال ساده (Simple Present)", "عادت‌ها، واقعیت‌ها و برنامه‌های ثابت.", "فاعل + شکل ساده فعل (برای he/she/it، فعل+s/es)", "She studies English every day.", "او هر روز انگلیسی می‌خواند."],
+          ["حال استمراری (Present Continuous)", "کاری که اکنون یا در یک دوره موقت در حال انجام است.", "فاعل + am/is/are + فعل+ing", "They are studying now.", "آن‌ها اکنون در حال درس خواندن هستند."],
+          ["حال کامل (Present Perfect)", "تجربه یا کاری که انجام شده و نتیجه‌اش به حال مربوط است.", "فاعل + have/has + قسمت سوم فعل", "I have finished my homework.", "من تکالیفم را تمام کرده‌ام."],
+          ["حال کامل استمراری (Present Perfect Continuous)", "کاری که در گذشته شروع شده و تا حال ادامه داشته است.", "فاعل + have/has been + فعل+ing", "She has been studying for two hours.", "او دو ساعت است که درس می‌خواند."]
+        ]
+      },
+      {
+        id: "past-tenses",
+        title: "درس ۲۸: چهار زمان گذشته انگلیسی",
+        grammar: [
+          ["گذشته ساده (Simple Past)", "کاری که در گذشته تمام شده است.", "فاعل + شکل گذشته فعل", "We visited the museum yesterday.", "ما دیروز از موزه دیدن کردیم."],
+          ["گذشته استمراری (Past Continuous)", "کاری که در زمان مشخصی در گذشته در جریان بوده است.", "فاعل + was/were + فعل+ing", "I was reading at eight o'clock.", "من ساعت هشت مشغول مطالعه بودم."],
+          ["گذشته کامل (Past Perfect)", "کاری که پیش از کار دیگری در گذشته تمام شده بود.", "فاعل + had + قسمت سوم فعل", "The train had left before we arrived.", "قطار پیش از رسیدن ما حرکت کرده بود."],
+          ["گذشته کامل استمراری (Past Perfect Continuous)", "مدت ادامه یک کار تا پیش از زمان یا رویدادی در گذشته.", "فاعل + had been + فعل+ing", "He had been waiting for an hour.", "او یک ساعت منتظر مانده بود."]
+        ]
+      },
+      {
+        id: "future-tenses",
+        title: "درس ۲۹: چهار زمان آینده انگلیسی",
+        grammar: [
+          ["آینده ساده (Simple Future)", "پیش‌بینی، قول یا تصمیمی که همان لحظه گرفته می‌شود.", "فاعل + will + شکل ساده فعل", "I will call you tomorrow.", "فردا با تو تماس خواهم گرفت."],
+          ["آینده استمراری (Future Continuous)", "کاری که در زمان مشخصی در آینده در جریان خواهد بود.", "فاعل + will be + فعل+ing", "This time tomorrow, we will be travelling.", "فردا همین موقع در حال سفر خواهیم بود."],
+          ["آینده کامل (Future Perfect)", "کاری که تا زمان مشخصی در آینده تمام خواهد شد.", "فاعل + will have + قسمت سوم فعل", "She will have finished by noon.", "او تا ظهر کارش را تمام کرده خواهد بود."],
+          ["آینده کامل استمراری (Future Perfect Continuous)", "مدت ادامه کار تا زمان مشخصی در آینده.", "فاعل + will have been + فعل+ing", "By June, I will have been working here for a year.", "تا ژوئن، یک سال خواهد بود که اینجا کار می‌کنم."]
+        ]
+      }
+    ];
+    const grammarTopicVocabulary = extraLessonTopics
+      .filter(([id]) => ["present-tenses", "past-tenses", "future-tenses", "grammar-structures"].includes(id))
+      .map(([, , packed]) => unpackVocabulary(packed));
+    const grammarLessons = tenseLessons.map((lesson, index) =>
+      createLesson(lesson.id, lesson.title, grammarTopicVocabulary[index], [], lesson.grammar)
+    );
+    const structuresLesson = createLesson(
+      "grammar-structures",
+      "درس ۳۰: جمله‌های شرطی، مجهول و افعال وجهی",
+      grammarTopicVocabulary[3],
+      [
+        ["You should wear a seat belt.", "بهتر است کمربند ایمنی ببندید."],
+        ["You must stop at a red light.", "باید پشت چراغ قرمز توقف کنید."],
+        ["Could you help me, please?", "ممکن است لطفاً به من کمک کنید؟"],
+        ["If it rains, we will stay home.", "اگر باران ببارد، در خانه می‌مانیم."],
+        ["If I had more time, I would travel.", "اگر وقت بیشتری داشتم، سفر می‌کردم."],
+        ["If she had left earlier, she would have caught the bus.", "اگر او زودتر راه افتاده بود، به اتوبوس می‌رسید."],
+        ["English is spoken in many countries.", "در کشورهای بسیاری انگلیسی صحبت می‌شود."],
+        ["The new bridge was built last year.", "پل جدید سال گذشته ساخته شد."],
+        ["The tickets have been sold.", "بلیت‌ها فروخته شده‌اند."],
+        ["He said that he was tired.", "او گفت که خسته بود."],
+        ["She told me that she would call.", "او به من گفت که تماس خواهد گرفت."],
+        ["This is the book that I borrowed.", "این همان کتابی است که امانت گرفتم."],
+        ["The woman who works here is a doctor.", "زنی که اینجا کار می‌کند پزشک است."],
+        ["Please turn left at the corner.", "لطفاً سرِ نبش به چپ بپیچید."],
+        ["Do not use your phone while driving.", "هنگام رانندگی از تلفن استفاده نکنید."]
+      ],
+      [
+        ["افعال وجهی", "برای توانایی، اجازه، الزام، احتمال و توصیه به کار می‌روند.", "فاعل + can/should/must + شکل ساده فعل", "You should wear a seat belt.", "بهتر است کمربند ایمنی ببندید."],
+        ["شرطی صفر", "برای واقعیت‌های همیشگی؛ هر دو بخش معمولاً حال ساده هستند.", "If + حال ساده، حال ساده", "If water freezes, it becomes ice.", "اگر آب یخ بزند، به یخ تبدیل می‌شود."],
+        ["شرطی نوع اول", "برای نتیجه محتمل در آینده.", "If + حال ساده، will + شکل ساده فعل", "If it rains, we will stay home.", "اگر باران ببارد، در خانه می‌مانیم."],
+        ["شرطی نوع دوم", "برای موقعیت فرضی یا بعید در زمان حال یا آینده.", "If + گذشته ساده، would + شکل ساده فعل", "If I had more time, I would travel.", "اگر وقت بیشتری داشتم، سفر می‌کردم."],
+        ["شرطی نوع سوم", "برای تصور نتیجه‌ای متفاوت برای گذشته.", "If + گذشته کامل، would have + قسمت سوم فعل", "If she had left earlier, she would have caught the bus.", "اگر او زودتر راه افتاده بود، به اتوبوس می‌رسید."],
+        ["جمله مجهول", "وقتی انجام‌دهنده مهم نیست یا نمی‌خواهیم نامش را بگوییم.", "مفعول + فعل to be در زمان مناسب + قسمت سوم فعل", "The bridge was built last year.", "پل سال گذشته ساخته شد."],
+        ["نقل قول غیرمستقیم", "برای بازگویی گفته‌های دیگران؛ زمان فعل معمولاً یک مرحله به گذشته می‌رود.", "فاعل + said/told + (that) + جمله", "He said that he was tired.", "او گفت که خسته بود."]
+      ]
+    );
+    lessons.push(...extraLessons.slice(0, 19), numberLesson, ...grammarLessons, structuresLesson);
+
+    const STORAGE_KEY = "dayan_academy_state_v4";
+    const LEGACY_STORAGE_KEYS = ["dayan_academy_state_v3", "dayan_academy_state_v2", "dayan_academy_state_v1"];
     const savedState = JSON.parse(
       localStorage.getItem(STORAGE_KEY) ||
       LEGACY_STORAGE_KEYS.map(key => localStorage.getItem(key)).find(Boolean) ||
@@ -633,17 +847,17 @@
       ? state.lessonIndex
       : 0;
     state.cardIndex = Number.isInteger(state.cardIndex) && state.cardIndex >= 0
-      ? state.cardIndex % 15
+      ? state.cardIndex % lessons[state.lessonIndex].cards.length
       : 0;
     state.quizIndex = Number.isInteger(state.quizIndex) && state.quizIndex >= 0
-      ? state.quizIndex % 15
+      ? state.quizIndex % 30
       : 0;
     state.quizAnswers = state.quizAnswers && typeof state.quizAnswers === "object"
       ? state.quizAnswers
       : {};
     lessons.forEach(lesson => {
       const answers = state.quizAnswers[lesson.id];
-      state.quizAnswers[lesson.id] = Array.from({ length: 15 }, (_, index) =>
+      state.quizAnswers[lesson.id] = Array.from({ length: 30 }, (_, index) =>
         Number.isInteger(answers?.[index]) && answers[index] >= 0 && answers[index] < 4
           ? answers[index]
           : null
@@ -694,7 +908,7 @@
         btn.className = `lesson-btn ${idx === state.lessonIndex ? "active" : ""}`;
         btn.dataset.tone = tones[idx % tones.length];
         const isDone = state.completed.includes(lesson.id) ? " ✓" : "";
-        btn.innerHTML = `<strong>${lesson.title}${isDone}</strong><div style="font-size:0.82rem;color:#64748b;">۳۰ واژه · ۱۵ کارت · ۱۵ جمله · ۱۵ آزمون</div>`;
+        btn.innerHTML = `<strong>${lesson.title}${isDone}</strong><div style="font-size:0.82rem;color:#64748b;">${lesson.vocabulary.length} واژه · ${lesson.cards.length} کارت · ${lesson.sentences.length} جمله · ۳۰ آزمون</div>`;
         btn.onclick = () => {
           state.lessonIndex = idx;
           state.cardIndex = 0;
@@ -711,17 +925,15 @@
       const lesson = lessons[state.lessonIndex];
       const tone = tones[state.lessonIndex % tones.length];
       const card = lesson.cards[state.cardIndex];
-      const sentence = lesson.sentences[state.cardIndex];
       const quiz = lesson.quizzes[state.quizIndex];
       const answers = state.quizAnswers[lesson.id];
       const selectedAnswer = answers[state.quizIndex];
       lessonTitleEl.textContent = lesson.title;
       const flashcardEl = document.getElementById("flashcard");
       flashcardEl.dataset.tone = tone;
-      document.querySelector(".sentence-box").dataset.tone = tone;
-      document.getElementById("cardCount").textContent = `کارت ${state.cardIndex + 1} از ۱۵`;
-      document.getElementById("sentenceCount").textContent = `جمله ${state.cardIndex + 1} از ۱۵`;
-      document.getElementById("quizCount").textContent = `سؤال ${state.quizIndex + 1} از ۱۵`;
+      document.getElementById("cardCount").textContent = `کارت ${state.cardIndex + 1} از ${lesson.cards.length}`;
+      document.getElementById("sentenceCount").textContent = `${lesson.sentences.length} جمله`;
+      document.getElementById("quizCount").textContent = `سؤال ${state.quizIndex + 1} از ۳۰`;
       cardWordsEl.innerHTML = "";
       card.words.forEach(item => {
         const entry = document.createElement("div");
@@ -734,8 +946,50 @@
       });
       cardMeaningEl.textContent = card.words.map(item => `${item.word}: ${item.meaning}`).join("  |  ");
       cardMeaningEl.style.display = state.showMeaning ? "block" : "none";
-      document.getElementById("sentenceText").textContent = sentence[0];
-      document.getElementById("sentenceMeaning").textContent = state.showMeaning ? sentence[1] : "";
+      const sentenceList = document.getElementById("sentenceList");
+      sentenceList.innerHTML = "";
+      lesson.sentences.forEach(([text, meaning], index) => {
+        const sentenceBox = document.createElement("div");
+        sentenceBox.className = "sentence-box";
+        sentenceBox.dataset.tone = tone;
+        sentenceBox.innerHTML = `<strong>${index + 1}. ${text}</strong><div class="sentence-translation">${meaning}</div>`;
+        sentenceList.appendChild(sentenceBox);
+      });
+      document.getElementById("vocabularyCount").textContent = `${lesson.vocabulary.length} واژه`;
+      const vocabularyList = document.getElementById("vocabularyList");
+      vocabularyList.innerHTML = "";
+      lesson.vocabulary.forEach(([word, meaning]) => {
+        const item = document.createElement("div");
+        item.className = "vocabulary-item";
+        item.innerHTML = `<span class="vocabulary-word first-use">${word}</span> — ${meaning}`;
+        vocabularyList.appendChild(item);
+      });
+      const grammarPanel = document.getElementById("grammarPanel");
+      grammarPanel.hidden = !lesson.grammar;
+      const grammarContent = document.getElementById("grammarContent");
+      grammarContent.innerHTML = "";
+      (lesson.grammar || []).forEach(([name, usage, formula, example, translation]) => {
+        const box = document.createElement("div");
+        box.className = "grammar-box";
+        box.innerHTML = `<h3>${name}</h3><p>${usage}</p><p><strong>ساختار:</strong> ${formula}</p><div class="grammar-example">${example}</div><div>${translation}</div>`;
+        grammarContent.appendChild(box);
+      });
+      const numbersPanel = document.getElementById("numbersPanel");
+      numbersPanel.hidden = !lesson.numbers;
+      const numberGroups = document.getElementById("numberGroups");
+      numberGroups.innerHTML = "";
+      if (lesson.numbers) {
+        for (let start = 0; start <= 100; start += 10) {
+          const group = document.createElement("div");
+          group.className = "number-group";
+          const end = Math.min(start + 9, 100);
+          group.textContent = numberVocabulary
+            .slice(start, end + 1)
+            .map(([word, meaning]) => `${meaning.split(" ")[0]}: ${word}`)
+            .join(" · ");
+          numberGroups.appendChild(group);
+        }
+      }
 
       quizQuestionEl.textContent = quiz.question;
       quizFeedbackEl.textContent = "";
@@ -777,13 +1031,13 @@
       const correct = lesson.quizzes.reduce((total, question, index) =>
         total + (answers[index] === question.correct ? 1 : 0), 0
       );
-      quizResultEl.textContent = answered === 15
-        ? `نتیجه نهایی ${lesson.title}: ${correct} پاسخ درست از ۱۵`
-        : `نتیجه تا اینجا: ${correct} پاسخ درست؛ ${answered} سؤال از ۱۵ پاسخ داده شده است.`;
+      quizResultEl.textContent = answered === 30
+        ? `نتیجه نهایی ${lesson.title}: ${correct} پاسخ درست از ۳۰`
+        : `نتیجه تا اینجا: ${correct} پاسخ درست؛ ${answered} سؤال از ۳۰ پاسخ داده شده است.`;
       document.getElementById("previousQuestionBtn").disabled = state.quizIndex === 0;
-      document.getElementById("nextQuestionBtn").disabled = state.quizIndex === 14;
+      document.getElementById("nextQuestionBtn").disabled = state.quizIndex === 29;
       document.getElementById("previousCardBtn").disabled = state.cardIndex === 0;
-      document.getElementById("nextCardBtn").disabled = state.cardIndex === 14;
+      document.getElementById("nextCardBtn").disabled = state.cardIndex === lesson.cards.length - 1;
     }
 
     function render() {
@@ -803,7 +1057,7 @@
       renderCardAndQuiz();
     };
     document.getElementById("nextCardBtn").onclick = () => {
-      state.cardIndex = Math.min(state.cardIndex + 1, 14);
+      state.cardIndex = Math.min(state.cardIndex + 1, lessons[state.lessonIndex].cards.length - 1);
       state.showMeaning = false;
       saveState();
       renderCardAndQuiz();
@@ -820,7 +1074,7 @@
       renderCardAndQuiz();
     };
     document.getElementById("nextQuestionBtn").onclick = () => {
-      state.quizIndex = Math.min(state.quizIndex + 1, 14);
+      state.quizIndex = Math.min(state.quizIndex + 1, 29);
       saveState();
       renderCardAndQuiz();
     };
