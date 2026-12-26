@@ -20,6 +20,14 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --radius: 16px;
+      --purple-bg: #f3e8ff;
+      --purple-border: #c084fc;
+      --gold-bg: #fef3c7;
+      --gold-border: #fbbf24;
+      --green-bg: #dcfce7;
+      --green-border: #4ade80;
+      --bronze-bg: #f5e3d3;
+      --bronze-border: #c08457;
     }
 
     * { box-sizing: border-box; }
@@ -84,8 +92,8 @@
     }
 
     .progress-wrap {
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #f3e8ff, #fff);
+      border: 1px solid var(--purple-border);
       border-radius: var(--radius);
       padding: 14px 16px;
       margin-bottom: 18px;
@@ -131,7 +139,7 @@
 
     .lesson-btn.active {
       border-color: var(--primary);
-      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
     }
 
     .panel {
@@ -141,6 +149,23 @@
       padding: 20px;
       margin-bottom: 18px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .lesson-btn[data-tone="purple"], .panel[data-tone="purple"] {
+      background: var(--purple-bg);
+      border-color: var(--purple-border);
+    }
+    .lesson-btn[data-tone="gold"], .panel[data-tone="gold"] {
+      background: var(--gold-bg);
+      border-color: var(--gold-border);
+    }
+    .lesson-btn[data-tone="green"], .panel[data-tone="green"] {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+    .lesson-btn[data-tone="bronze"], .panel[data-tone="bronze"] {
+      background: var(--bronze-bg);
+      border-color: var(--bronze-border);
     }
 
     .panel-header {
@@ -159,8 +184,8 @@
 
     .flashcard {
       direction: ltr;
-      background: linear-gradient(180deg, #f8fafc, #eef2ff);
-      border: 1.5px solid #c7d2fe;
+      background: linear-gradient(180deg, #fff8dc, var(--gold-bg));
+      border: 1.5px solid var(--gold-border);
       border-radius: var(--radius);
       padding: 28px 20px;
       text-align: center;
@@ -174,8 +199,26 @@
       user-select: none;
     }
 
+    .flashcard[data-tone="purple"] { background: linear-gradient(180deg, #fff, var(--purple-bg)); border-color: var(--purple-border); }
+    .flashcard[data-tone="gold"] { background: linear-gradient(180deg, #fff, var(--gold-bg)); border-color: var(--gold-border); }
+    .flashcard[data-tone="green"] { background: linear-gradient(180deg, #fff, var(--green-bg)); border-color: var(--green-border); }
+    .flashcard[data-tone="bronze"] { background: linear-gradient(180deg, #fff, var(--bronze-bg)); border-color: var(--bronze-border); }
+
+    .word-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+
+    .word-entry {
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.68);
+    }
+
     .word {
-      font-size: 1.7rem;
+      font-size: 1.25rem;
       font-weight: 700;
       color: var(--primary-dark);
     }
@@ -190,6 +233,25 @@
       font-size: 1.05rem;
       color: var(--text);
       margin-top: 6px;
+    }
+
+    .sentence-box {
+      direction: ltr;
+      background: linear-gradient(135deg, #dcfce7, #f0fdf4);
+      border: 1.5px solid var(--green-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .sentence-box[data-tone="purple"] { background: linear-gradient(135deg, #fff, var(--purple-bg)); border-color: var(--purple-border); }
+    .sentence-box[data-tone="gold"] { background: linear-gradient(135deg, #fff, var(--gold-bg)); border-color: var(--gold-border); }
+    .sentence-box[data-tone="green"] { background: linear-gradient(135deg, #fff, var(--green-bg)); border-color: var(--green-border); }
+    .sentence-box[data-tone="bronze"] { background: linear-gradient(135deg, #fff, var(--bronze-bg)); border-color: var(--bronze-border); }
+
+    .sentence-translation {
+      direction: rtl;
+      margin-top: 8px;
     }
 
     .actions {
@@ -282,168 +344,329 @@
 
     <section class="lessons" id="lessonTabs"></section>
 
-    <section class="panel">
+    <section class="panel" data-tone="gold">
       <div class="panel-header">
         <h2 id="lessonTitle">فلش‌کارت تعاملی</h2>
         <button class="btn btn-secondary" id="speakBtn" type="button">🔊 تلفظ صوتی</button>
       </div>
 
       <div class="flashcard" id="flashcard" title="برای دیدن معنی کلیک کنید">
-        <div class="word" id="cardWord"></div>
-        <div class="ipa" id="cardIpa"></div>
+        <div id="cardCount"></div>
+        <div class="word-pair" id="cardWords"></div>
         <div class="meaning" id="cardMeaning" style="display:none;"></div>
       </div>
 
       <div class="actions">
         <button class="btn btn-secondary" id="flipBtn" type="button">نمایش / مخفی کردن معنی</button>
+        <button class="btn btn-secondary" id="previousCardBtn" type="button">کارت قبلی</button>
         <button class="btn btn-primary" id="nextCardBtn" type="button">کارت بعدی</button>
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel" data-tone="green">
       <div class="panel-header">
-        <h2>آزمون کوتاه درس</h2>
+        <h2>جمله‌های درس</h2>
+        <span id="sentenceCount"></span>
+      </div>
+      <div class="sentence-box">
+        <div class="word" id="sentenceText"></div>
+        <div class="sentence-translation" id="sentenceMeaning"></div>
+      </div>
+    </section>
+
+    <section class="panel" data-tone="bronze">
+      <div class="panel-header">
+        <h2>آزمون درس</h2>
+        <span id="quizCount"></span>
       </div>
       <div id="quizQuestion" style="font-weight:600;"></div>
       <div class="quiz-options" id="quizOptions"></div>
       <div class="feedback" id="quizFeedback"></div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="previousQuestionBtn" type="button">سؤال قبلی</button>
+        <button class="btn btn-primary" id="nextQuestionBtn" type="button">سؤال بعدی</button>
+      </div>
+      <div class="feedback" id="quizResult" aria-live="polite"></div>
     </section>
   </main>
 
   <script>
-    const lessons = [
-      {
-        id: "greetings",
-        title: "درس ۱: احوال‌پرسی و معرفی",
-        cards: [
-          { word: "Nice to meet you", ipa: "/naɪs tuː miːt juː/", meaning: "از آشنایی با شما خوشوقتم" },
-          { word: "Where are you from?", ipa: "/weər ɑːr juː frʌm/", meaning: "اهل کجا هستید؟" },
-          { word: "Could you repeat that?", ipa: "/kʊd juː rɪˈpiːt ðæt/", meaning: "ممکن است آن را تکرار کنید؟" }
-        ],
-        quiz: {
-          q: "وقتی می‌خواهید محترمانه از کسی بخواهید جمله‌ای را دوباره بگوید، چه می‌گویید؟",
-          options: [
-            "Could you repeat that?",
-            "Where are you from?",
-            "Good night, see you later."
-          ],
-          correct: 0,
-          explain: "عبارت Could you repeat that? مؤدبانه‌ترین راه برای درخواست تکرار است."
-        }
-      },
-      {
-        id: "grammar",
-        title: "درس ۲: گرامر کاربردی (Present Simple)",
-        cards: [
-          { word: "She practices every day", ipa: "/ʃiː ˈpræktɪsɪz ˈevri deɪ/", meaning: "او هر روز تمرین می‌کند (سوم شخص مفرد + s)" },
-          { word: "I don't understand", ipa: "/aɪ doʊnt ˌʌndərˈstænd/", meaning: "متوجه نمی‌شوم" },
-          { word: "Do you speak English?", ipa: "/duː juː spiːk ˈɪŋɡlɪʃ/", meaning: "آیا انگلیسی صحبت می‌کنید؟" }
-        ],
-        quiz: {
-          q: "جای خالی را کامل کنید: He ____ to class on Tuesdays.",
-          options: ["go", "goes", "going"],
-          correct: 1,
-          explain: "در زمان حال ساده برای He/She/It از فعل همراه با es/s استفاده می‌کنیم: goes."
-        }
-      },
-      {
-        id: "travel",
-        title: "درس ۳: سفر و مسیر یابی",
-        cards: [
-          { word: "Turn left at the corner", ipa: "/tɜːrn left æt ðə ˈkɔːrnər/", meaning: "سرِ نبش به چپ بپیچید" },
-          { word: "How much is this ticket?", ipa: "/haʊ mʌtʃ ɪz ðɪs ˈtɪkɪt/", meaning: "این بلیت چقدر است؟" },
-          { word: "Excuse me, where is the station?", ipa: "/ɪkˈskjuːz miː weər ɪz ðə ˈsteɪʃn/", meaning: "ببخشید، ایستگاه کجاست؟" }
-        ],
-        quiz: {
-          q: "معنی عبارت Turn left at the corner چیست؟",
-          options: [
-            "مستقیم به سمت ایستگاه بروید",
-            "سرِ نبش به چپ بپیچید",
-            "بلیت را رزرو کنید"
-          ],
-          correct: 1,
-          explain: "Turn left at the corner یعنی سرِ نبش به چپ بپیچید."
-        }
-      },
-      {
-        id: "food",
-        title: "درس ۴: غذا و سفارش در رستوران",
-        cards: [
-          { word: "A table for two, please", ipa: "/ə ˈteɪbəl fər tuː pliːz/", meaning: "لطفاً یک میز برای دو نفر" },
-          { word: "Could I see the menu?", ipa: "/kʊd aɪ siː ðə ˈmenjuː/", meaning: "ممکن است منو را ببینم؟" },
-          { word: "I'd like a glass of water", ipa: "/aɪd laɪk ə ɡlæs əv ˈwɔːtər/", meaning: "یک لیوان آب می‌خواهم" },
-          { word: "Can I have the bill, please?", ipa: "/kæn aɪ hæv ðə bɪl pliːz/", meaning: "ممکن است صورت‌حساب را بیاورید؟" }
-        ],
-        quiz: {
-          q: "برای درخواست منو کدام عبارت مناسب است؟",
-          options: ["Could I see the menu?", "Turn left at the corner.", "I don't understand."],
-          correct: 0,
-          explain: "Could I see the menu? یعنی ممکن است منو را ببینم؟"
-        }
-      },
-      {
-        id: "daily-routine",
-        title: "درس ۵: برنامه روزانه",
-        cards: [
-          { word: "I wake up at seven", ipa: "/aɪ weɪk ʌp æt ˈsevən/", meaning: "من ساعت هفت بیدار می‌شوم" },
-          { word: "She goes to work by bus", ipa: "/ʃiː ɡoʊz tə wɜːrk baɪ bʌs/", meaning: "او با اتوبوس به محل کار می‌رود" },
-          { word: "We have lunch at noon", ipa: "/wiː hæv lʌntʃ æt nuːn/", meaning: "ما ظهر ناهار می‌خوریم" },
-          { word: "They study in the evening", ipa: "/ðeɪ ˈstʌdi ɪn ði ˈiːvnɪŋ/", meaning: "آن‌ها عصر درس می‌خوانند" }
-        ],
-        quiz: {
-          q: "جای خالی را کامل کنید: She ____ breakfast at eight.",
-          options: ["have", "has", "having"],
-          correct: 1,
-          explain: "برای She در زمان حال ساده از has استفاده می‌کنیم."
-        }
-      },
-      {
-        id: "shopping",
-        title: "درس ۶: خرید و پرسیدن قیمت",
-        cards: [
-          { word: "How much does this cost?", ipa: "/haʊ mʌtʃ dʌz ðɪs kɔːst/", meaning: "قیمت این چقدر است؟" },
-          { word: "I'm just looking, thank you", ipa: "/aɪm dʒʌst ˈlʊkɪŋ θæŋk juː/", meaning: "فقط دارم نگاه می‌کنم، ممنون" },
-          { word: "Do you have this in a smaller size?", ipa: "/duː juː hæv ðɪs ɪn ə ˈsmɔːlər saɪz/", meaning: "از این، سایز کوچک‌تر دارید؟" },
-          { word: "Can I pay by card?", ipa: "/kæn aɪ peɪ baɪ kɑːrd/", meaning: "می‌توانم با کارت پرداخت کنم؟" }
-        ],
-        quiz: {
-          q: "برای پرسیدن قیمت یک کالا چه می‌گویید؟",
-          options: ["How much does this cost?", "Where are you from?", "I wake up at seven."],
-          correct: 0,
-          explain: "How much does this cost? برای پرسیدن قیمت استفاده می‌شود."
-        }
+    function createLesson(id, title, vocabulary, sentences) {
+      if (vocabulary.length !== 30 || sentences.length !== 15) {
+        throw new Error(`${title} must contain 30 vocabulary words and 15 sentences.`);
       }
+      const cards = Array.from({ length: 15 }, (_, index) => ({
+        words: vocabulary.slice(index * 2, index * 2 + 2).map(([word, meaning]) => ({ word, meaning })),
+        sentence: sentences[index]
+      }));
+      const quizzes = sentences.map(([text, meaning], index) => {
+        const distractors = Array.from({ length: 3 }, (_, offset) =>
+          sentences[(index + offset + 1) % sentences.length][1]
+        );
+        const correct = index % 4;
+        const options = distractors.slice();
+        options.splice(correct, 0, meaning);
+        return { question: `معنی جمله «${text}» چیست؟`, options, correct, explain: meaning };
+      });
+      return { id, title, vocabulary, sentences, cards, quizzes };
+    }
+
+    const lessons = [
+      createLesson("greetings", "درس ۱: احوال‌پرسی و معرفی", [
+        ["hello", "سلام"], ["good morning", "صبح بخیر"],
+        ["good evening", "عصر بخیر"], ["goodbye", "خداحافظ"],
+        ["please", "لطفاً"], ["thank you", "متشکرم"],
+        ["welcome", "خوش‌آمدید"], ["name", "نام"],
+        ["friend", "دوست"], ["teacher", "معلم"],
+        ["student", "دانش‌آموز"], ["city", "شهر"],
+        ["country", "کشور"], ["age", "سن"],
+        ["family", "خانواده"], ["work", "کار"],
+        ["school", "مدرسه"], ["English", "زبان انگلیسی"],
+        ["meet", "ملاقات کردن"], ["from", "اهلِ"],
+        ["speak", "صحبت کردن"], ["understand", "متوجه شدن"],
+        ["repeat", "تکرار کردن"], ["slowly", "آهسته"],
+        ["nice", "خوشایند"], ["how", "چطور"],
+        ["where", "کجا"], ["what", "چه"],
+        ["fine", "خوب"], ["today", "امروز"]
+      ], [
+        ["Hello, my name is Sara.", "سلام، اسم من سارا است."],
+        ["Good morning, everyone.", "صبح بخیر به همه."],
+        ["Nice to meet you.", "از آشنایی با شما خوشحالم."],
+        ["Where are you from?", "اهل کجا هستید؟"],
+        ["I am from Iran.", "من اهل ایران هستم."],
+        ["What is your name?", "اسم شما چیست؟"],
+        ["I am a student.", "من دانش‌آموز هستم."],
+        ["She is my English teacher.", "او معلم انگلیسی من است."],
+        ["We live in a big city.", "ما در یک شهر بزرگ زندگی می‌کنیم."],
+        ["How are you today?", "امروز حالتان چطور است؟"],
+        ["I am fine, thank you.", "خوبم، متشکرم."],
+        ["Could you speak slowly, please?", "ممکن است لطفاً آهسته صحبت کنید؟"],
+        ["Could you repeat that?", "ممکن است آن را تکرار کنید؟"],
+        ["I understand your question.", "سؤال شما را متوجه می‌شوم."],
+        ["Goodbye, see you tomorrow.", "خداحافظ، فردا می‌بینمتان."]
+      ]),
+      createLesson("grammar", "درس ۲: گرامر کاربردی و کارهای روزانه", [
+        ["always", "همیشه"], ["usually", "معمولاً"],
+        ["often", "اغلب"], ["sometimes", "گاهی"],
+        ["never", "هرگز"], ["every day", "هر روز"],
+        ["practice", "تمرین کردن"], ["study", "درس خواندن"],
+        ["read", "خواندن"], ["write", "نوشتن"],
+        ["work", "کار کردن"], ["play", "بازی کردن"],
+        ["watch", "تماشا کردن"], ["like", "دوست داشتن"],
+        ["want", "خواستن"], ["need", "نیاز داشتن"],
+        ["go", "رفتن"], ["have", "داشتن"],
+        ["do", "انجام دادن"], ["make", "ساختن"],
+        ["eat", "خوردن"], ["drink", "نوشیدن"],
+        ["live", "زندگی کردن"], ["teach", "آموزش دادن"],
+        ["learn", "یاد گرفتن"], ["morning", "صبح"],
+        ["afternoon", "بعدازظهر"], ["evening", "عصر"],
+        ["weekend", "آخر هفته"], ["English", "انگلیسی"]
+      ], [
+        ["I study English every day.", "من هر روز انگلیسی می‌خوانم."],
+        ["She practices after school.", "او بعد از مدرسه تمرین می‌کند."],
+        ["He goes to work by bus.", "او با اتوبوس به سر کار می‌رود."],
+        ["We usually eat lunch at noon.", "ما معمولاً ظهر ناهار می‌خوریم."],
+        ["They play football on weekends.", "آن‌ها آخر هفته‌ها فوتبال بازی می‌کنند."],
+        ["My brother reads before bed.", "برادرم پیش از خواب کتاب می‌خواند."],
+        ["Our teacher speaks English in class.", "معلم ما در کلاس انگلیسی صحبت می‌کند."],
+        ["I sometimes watch films in English.", "من گاهی فیلم‌های انگلیسی تماشا می‌کنم."],
+        ["She does her homework in the evening.", "او عصرها تکالیفش را انجام می‌دهد."],
+        ["He has breakfast at seven.", "او ساعت هفت صبحانه می‌خورد."],
+        ["We live near the school.", "ما نزدیک مدرسه زندگی می‌کنیم."],
+        ["My friends like music.", "دوستان من موسیقی را دوست دارند."],
+        ["I do not drink coffee at night.", "من شب‌ها قهوه نمی‌نوشم."],
+        ["Does your sister work on Fridays?", "آیا خواهرت جمعه‌ها کار می‌کند؟"],
+        ["The students learn new words each week.", "دانش‌آموزان هر هفته واژه‌های جدید یاد می‌گیرند."]
+      ]),
+      createLesson("travel", "درس ۳: سفر و مسیریابی", [
+        ["airport", "فرودگاه"], ["station", "ایستگاه"],
+        ["ticket", "بلیت"], ["passport", "گذرنامه"],
+        ["luggage", "چمدان"], ["hotel", "هتل"],
+        ["map", "نقشه"], ["street", "خیابان"],
+        ["corner", "نبش"], ["left", "چپ"],
+        ["right", "راست"], ["straight", "مستقیم"],
+        ["near", "نزدیک"], ["far", "دور"],
+        ["bus", "اتوبوس"], ["train", "قطار"],
+        ["taxi", "تاکسی"], ["platform", "سکو"],
+        ["departure", "حرکت"], ["arrival", "رسیدن"],
+        ["gate", "گیت"], ["reservation", "رزرو"],
+        ["visit", "بازدید کردن"], ["journey", "سفر"],
+        ["turn", "پیچیدن"], ["stop", "ایستادن"],
+        ["cross", "عبور کردن"], ["address", "نشانی"],
+        ["guide", "راهنما"], ["suitcase", "چمدان"]
+      ], [
+        ["Where is the train station?", "ایستگاه قطار کجاست؟"],
+        ["Turn left at the next corner.", "سرِ پیچ بعدی به چپ بپیچید."],
+        ["Go straight for two blocks.", "دو خیابان مستقیم بروید."],
+        ["The airport is far from here.", "فرودگاه از اینجا دور است."],
+        ["I need a ticket to Tehran.", "یک بلیت به تهران لازم دارم."],
+        ["Our train leaves at nine.", "قطار ما ساعت نه حرکت می‌کند."],
+        ["Please show me your passport.", "لطفاً گذرنامه‌تان را نشان دهید."],
+        ["We have a hotel reservation.", "ما در هتل رزرو داریم."],
+        ["My luggage is in the taxi.", "چمدان من داخل تاکسی است."],
+        ["The bus stop is near the hotel.", "ایستگاه اتوبوس نزدیک هتل است."],
+        ["Which platform does the train use?", "قطار از کدام سکو حرکت می‌کند؟"],
+        ["Cross the street carefully.", "بااحتیاط از خیابان عبور کنید."],
+        ["Can you mark it on the map?", "می‌توانید آن را روی نقشه نشان دهید؟"],
+        ["Our flight arrives in the evening.", "پرواز ما عصر می‌رسد."],
+        ["The tour guide knows the city well.", "راهنمای تور شهر را خوب می‌شناسد."]
+      ]),
+      createLesson("food", "درس ۴: غذا و سفارش در رستوران", [
+        ["menu", "منو"], ["table", "میز"],
+        ["waiter", "پیشخدمت"], ["order", "سفارش"],
+        ["breakfast", "صبحانه"], ["lunch", "ناهار"],
+        ["dinner", "شام"], ["water", "آب"],
+        ["tea", "چای"], ["coffee", "قهوه"],
+        ["bread", "نان"], ["rice", "برنج"],
+        ["chicken", "مرغ"], ["fish", "ماهی"],
+        ["vegetables", "سبزیجات"], ["salad", "سالاد"],
+        ["soup", "سوپ"], ["cheese", "پنیر"],
+        ["milk", "شیر"], ["juice", "آب‌میوه"],
+        ["delicious", "خوشمزه"], ["hungry", "گرسنه"],
+        ["thirsty", "تشنه"], ["bill", "صورت‌حساب"],
+        ["fork", "چنگال"], ["spoon", "قاشق"],
+        ["knife", "چاقو"], ["plate", "بشقاب"],
+        ["dessert", "دسر"], ["vegetarian", "گیاه‌خوار"]
+      ], [
+        ["Could I see the menu, please?", "ممکن است لطفاً منو را ببینم؟"],
+        ["A table for two, please.", "لطفاً یک میز برای دو نفر."],
+        ["I would like a glass of water.", "یک لیوان آب می‌خواهم."],
+        ["Do you have a vegetarian meal?", "غذای گیاهی دارید؟"],
+        ["The chicken soup is delicious.", "سوپ مرغ خوشمزه است."],
+        ["We usually have rice with dinner.", "ما معمولاً شام برنج می‌خوریم."],
+        ["Could I have some bread?", "ممکن است کمی نان بیاورید؟"],
+        ["She would like tea without milk.", "او چای بدون شیر می‌خواهد."],
+        ["This salad has fresh vegetables.", "این سالاد سبزیجات تازه دارد."],
+        ["Please bring a fork and a spoon.", "لطفاً یک چنگال و یک قاشق بیاورید."],
+        ["I am hungry, but I am not thirsty.", "من گرسنه‌ام، اما تشنه نیستم."],
+        ["Can we have the bill, please?", "ممکن است لطفاً صورت‌حساب را بیاورید؟"],
+        ["The fish comes with a small salad.", "ماهی با یک سالاد کوچک سرو می‌شود."],
+        ["Would you like coffee or juice?", "قهوه میل دارید یا آب‌میوه؟"],
+        ["We shared a chocolate dessert.", "ما یک دسر شکلاتی را با هم خوردیم."]
+      ]),
+      createLesson("daily-routine", "درس ۵: برنامه روزانه", [
+        ["wake up", "بیدار شدن"], ["get up", "از خواب برخاستن"],
+        ["shower", "دوش گرفتن"], ["get dressed", "لباس پوشیدن"],
+        ["breakfast", "صبحانه"], ["leave", "ترک کردن"],
+        ["commute", "رفت‌وآمد کردن"], ["arrive", "رسیدن"],
+        ["office", "اداره"], ["class", "کلاس"],
+        ["meeting", "جلسه"], ["break", "استراحت"],
+        ["lunch", "ناهار"], ["finish", "تمام کردن"],
+        ["return", "برگشتن"], ["cook", "آشپزی کردن"],
+        ["clean", "تمیز کردن"], ["exercise", "ورزش کردن"],
+        ["relax", "استراحت کردن"], ["read", "مطالعه کردن"],
+        ["sleep", "خوابیدن"], ["early", "زود"],
+        ["late", "دیر"], ["daily", "روزانه"],
+        ["alarm", "زنگ ساعت"], ["routine", "برنامه روزانه"],
+        ["usually", "معمولاً"], ["before", "قبل از"],
+        ["after", "بعد از"], ["night", "شب"]
+      ], [
+        ["I wake up at seven every morning.", "من هر روز صبح ساعت هفت بیدار می‌شوم."],
+        ["She takes a shower before breakfast.", "او پیش از صبحانه دوش می‌گیرد."],
+        ["He leaves home at eight o'clock.", "او ساعت هشت خانه را ترک می‌کند."],
+        ["We arrive at the office before nine.", "ما پیش از ساعت نه به اداره می‌رسیم."],
+        ["My first meeting starts at ten.", "اولین جلسه من ساعت ده شروع می‌شود."],
+        ["They have lunch together at noon.", "آن‌ها ظهر با هم ناهار می‌خورند."],
+        ["I finish work in the afternoon.", "من بعدازظهر کارم را تمام می‌کنم."],
+        ["She returns home by train.", "او با قطار به خانه برمی‌گردد."],
+        ["My father cooks dinner for us.", "پدرم برای ما شام می‌پزد."],
+        ["We clean the kitchen after dinner.", "ما بعد از شام آشپزخانه را تمیز می‌کنیم."],
+        ["He exercises for thirty minutes.", "او سی دقیقه ورزش می‌کند."],
+        ["I read a book before bed.", "من پیش از خواب کتاب می‌خوانم."],
+        ["The children go to sleep early.", "بچه‌ها زود به خواب می‌روند."],
+        ["She sets an alarm for six.", "او زنگ ساعت را برای شش تنظیم می‌کند."],
+        ["What do you do after work?", "بعد از کار چه می‌کنید؟"]
+      ]),
+      createLesson("shopping", "درس ۶: خرید و پرسیدن قیمت", [
+        ["shop", "مغازه"], ["store", "فروشگاه"],
+        ["market", "بازار"], ["price", "قیمت"],
+        ["cheap", "ارزان"], ["expensive", "گران"],
+        ["discount", "تخفیف"], ["cash", "پول نقد"],
+        ["card", "کارت"], ["receipt", "رسید"],
+        ["size", "اندازه"], ["color", "رنگ"],
+        ["small", "کوچک"], ["large", "بزرگ"],
+        ["try on", "پرو کردن"], ["buy", "خریدن"],
+        ["sell", "فروختن"], ["customer", "مشتری"],
+        ["cashier", "صندوق‌دار"], ["bag", "کیسه"],
+        ["shoes", "کفش"], ["shirt", "پیراهن"],
+        ["jacket", "کاپشن"], ["open", "باز"],
+        ["closed", "بسته"], ["change", "باقی‌پول"],
+        ["return", "پس دادن"], ["fit", "اندازه بودن"],
+        ["cash desk", "صندوق"], ["looking", "نگاه کردن"]
+      ], [
+        ["How much does this shirt cost?", "قیمت این پیراهن چقدر است؟"],
+        ["These shoes are too expensive.", "این کفش‌ها خیلی گران هستند."],
+        ["Do you have this jacket in a smaller size?", "از این کاپشن سایز کوچک‌تر دارید؟"],
+        ["Can I pay by card?", "می‌توانم با کارت پرداخت کنم؟"],
+        ["The blue shirt is on sale today.", "پیراهن آبی امروز تخفیف دارد."],
+        ["I am just looking, thank you.", "فقط دارم نگاه می‌کنم، متشکرم."],
+        ["May I try on these shoes?", "می‌توانم این کفش‌ها را پرو کنم؟"],
+        ["This market closes at six.", "این بازار ساعت شش بسته می‌شود."],
+        ["Please keep the receipt.", "لطفاً رسید را نگه دارید."],
+        ["The cashier gave me the wrong change.", "صندوق‌دار بقیه پول را اشتباه داد."],
+        ["We need a large shopping bag.", "ما یک کیسه خرید بزرگ لازم داریم."],
+        ["That store sells cheap jackets.", "آن فروشگاه کاپشن ارزان می‌فروشد."],
+        ["This size fits me perfectly.", "این اندازه کاملاً اندازه من است."],
+        ["Can I return this next week?", "می‌توانم این را هفته بعد پس بدهم؟"],
+        ["The customer paid in cash.", "مشتری پول نقد پرداخت کرد."]
+      ])
     ];
 
-    const STORAGE_KEY = "dayan_academy_state_v2";
-    const LEGACY_STORAGE_KEY = "dayan_academy_state_v1";
+    const STORAGE_KEY = "dayan_academy_state_v3";
+    const LEGACY_STORAGE_KEYS = ["dayan_academy_state_v2", "dayan_academy_state_v1"];
     const savedState = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY) || "null"
+      localStorage.getItem(STORAGE_KEY) ||
+      LEGACY_STORAGE_KEYS.map(key => localStorage.getItem(key)).find(Boolean) ||
+      "null"
     );
     let state = {
       lessonIndex: 0,
       cardIndex: 0,
+      quizIndex: 0,
       showMeaning: false,
       score: 0,
       completed: [],
+      quizAnswers: {},
       ...savedState
     };
     state.lessonIndex = Number.isInteger(state.lessonIndex) && state.lessonIndex >= 0 && state.lessonIndex < lessons.length
       ? state.lessonIndex
       : 0;
-    state.cardIndex = Number.isInteger(state.cardIndex) && state.cardIndex >= 0 ? state.cardIndex : 0;
-    state.completed = Array.isArray(state.completed)
-      ? state.completed.filter(id => lessons.some(lesson => lesson.id === id))
-      : [];
+    state.cardIndex = Number.isInteger(state.cardIndex) && state.cardIndex >= 0
+      ? state.cardIndex % 15
+      : 0;
+    state.quizIndex = Number.isInteger(state.quizIndex) && state.quizIndex >= 0
+      ? state.quizIndex % 15
+      : 0;
+    state.quizAnswers = state.quizAnswers && typeof state.quizAnswers === "object"
+      ? state.quizAnswers
+      : {};
+    lessons.forEach(lesson => {
+      const answers = state.quizAnswers[lesson.id];
+      state.quizAnswers[lesson.id] = Array.from({ length: 15 }, (_, index) =>
+        Number.isInteger(answers?.[index]) && answers[index] >= 0 && answers[index] < 4
+          ? answers[index]
+          : null
+      );
+    });
+    state.completed = lessons
+      .filter(lesson => state.quizAnswers[lesson.id].every(answer => answer !== null))
+      .map(lesson => lesson.id);
+    state.score = lessons.reduce((total, lesson) =>
+      total + lesson.quizzes.reduce((lessonScore, quiz, index) =>
+        lessonScore + (state.quizAnswers[lesson.id][index] === quiz.correct ? 1 : 0), 0
+      ), 0
+    );
 
     const lessonTabsEl = document.getElementById("lessonTabs");
-    const cardWordEl = document.getElementById("cardWord");
-    const cardIpaEl = document.getElementById("cardIpa");
+    const cardWordsEl = document.getElementById("cardWords");
     const cardMeaningEl = document.getElementById("cardMeaning");
     const lessonTitleEl = document.getElementById("lessonTitle");
     const quizQuestionEl = document.getElementById("quizQuestion");
     const quizOptionsEl = document.getElementById("quizOptions");
     const quizFeedbackEl = document.getElementById("quizFeedback");
+    const quizResultEl = document.getElementById("quizResult");
+    const tones = ["purple", "gold", "green", "bronze"];
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -454,7 +677,10 @@
     function renderStats() {
       const doneCount = state.completed.length;
       const pct = Math.round((doneCount / lessons.length) * 100);
-      document.getElementById("scorePill").textContent = `امتیاز: ${state.score}`;
+      const answeredCount = lessons.reduce((count, lesson) =>
+        count + state.quizAnswers[lesson.id].filter(answer => answer !== null).length, 0
+      );
+      document.getElementById("scorePill").textContent = `امتیاز آزمون: ${state.score}/${answeredCount}`;
       document.getElementById("donePill").textContent = `تکمیل‌شده: ${doneCount}/${lessons.length}`;
       document.getElementById("progressText").textContent = `${pct}٪`;
       document.getElementById("progressFill").style.width = `${pct}%`;
@@ -466,11 +692,13 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `lesson-btn ${idx === state.lessonIndex ? "active" : ""}`;
+        btn.dataset.tone = tones[idx % tones.length];
         const isDone = state.completed.includes(lesson.id) ? " ✓" : "";
-        btn.innerHTML = `<strong>${lesson.title}${isDone}</strong><div style="font-size:0.82rem;color:#64748b;">${lesson.cards.length} فلش‌کارت + آزمون</div>`;
+        btn.innerHTML = `<strong>${lesson.title}${isDone}</strong><div style="font-size:0.82rem;color:#64748b;">۳۰ واژه · ۱۵ کارت · ۱۵ جمله · ۱۵ آزمون</div>`;
         btn.onclick = () => {
           state.lessonIndex = idx;
           state.cardIndex = 0;
+          state.quizIndex = 0;
           state.showMeaning = false;
           saveState();
           render();
@@ -481,44 +709,81 @@
 
     function renderCardAndQuiz() {
       const lesson = lessons[state.lessonIndex];
-      const card = lesson.cards[state.cardIndex % lesson.cards.length];
+      const tone = tones[state.lessonIndex % tones.length];
+      const card = lesson.cards[state.cardIndex];
+      const sentence = lesson.sentences[state.cardIndex];
+      const quiz = lesson.quizzes[state.quizIndex];
+      const answers = state.quizAnswers[lesson.id];
+      const selectedAnswer = answers[state.quizIndex];
       lessonTitleEl.textContent = lesson.title;
-      cardWordEl.textContent = card.word;
-      cardIpaEl.textContent = card.ipa;
-      cardMeaningEl.textContent = card.meaning;
+      const flashcardEl = document.getElementById("flashcard");
+      flashcardEl.dataset.tone = tone;
+      document.querySelector(".sentence-box").dataset.tone = tone;
+      document.getElementById("cardCount").textContent = `کارت ${state.cardIndex + 1} از ۱۵`;
+      document.getElementById("sentenceCount").textContent = `جمله ${state.cardIndex + 1} از ۱۵`;
+      document.getElementById("quizCount").textContent = `سؤال ${state.quizIndex + 1} از ۱۵`;
+      cardWordsEl.innerHTML = "";
+      card.words.forEach(item => {
+        const entry = document.createElement("div");
+        entry.className = "word-entry";
+        const word = document.createElement("div");
+        word.className = "word";
+        word.textContent = item.word;
+        entry.appendChild(word);
+        cardWordsEl.appendChild(entry);
+      });
+      cardMeaningEl.textContent = card.words.map(item => `${item.word}: ${item.meaning}`).join("  |  ");
       cardMeaningEl.style.display = state.showMeaning ? "block" : "none";
+      document.getElementById("sentenceText").textContent = sentence[0];
+      document.getElementById("sentenceMeaning").textContent = state.showMeaning ? sentence[1] : "";
 
-      quizQuestionEl.textContent = lesson.quiz.q;
+      quizQuestionEl.textContent = quiz.question;
       quizFeedbackEl.textContent = "";
       quizOptionsEl.innerHTML = "";
 
-      lesson.quiz.options.forEach((opt, i) => {
+      quiz.options.forEach((opt, i) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "option-btn";
         b.textContent = opt;
+        if (selectedAnswer !== null) {
+          b.disabled = true;
+          if (i === quiz.correct) b.classList.add("correct");
+          else if (i === selectedAnswer) b.classList.add("wrong");
+        }
         b.onclick = () => {
-          document.querySelectorAll(".option-btn").forEach(el => el.disabled = true);
-          if (i === lesson.quiz.correct) {
-            b.classList.add("correct");
-            quizFeedbackEl.style.color = "var(--success)";
-            quizFeedbackEl.textContent = "آفرین! " + lesson.quiz.explain;
-            if (!state.completed.includes(lesson.id)) {
-              state.completed.push(lesson.id);
-              state.score += 10;
-            }
-          } else {
-            b.classList.add("wrong");
-            quizOptionsEl.children[lesson.quiz.correct].classList.add("correct");
-            quizFeedbackEl.style.color = "var(--danger)";
-            quizFeedbackEl.textContent = "نزدیک بود. " + lesson.quiz.explain;
-          }
+          if (answers[state.quizIndex] !== null) return;
+          answers[state.quizIndex] = i;
+          state.completed = lessons
+            .filter(item => state.quizAnswers[item.id].every(answer => answer !== null))
+            .map(item => item.id);
+          state.score = lessons.reduce((total, item) =>
+            total + item.quizzes.reduce((lessonScore, question, index) =>
+              lessonScore + (state.quizAnswers[item.id][index] === question.correct ? 1 : 0), 0
+            ), 0
+          );
           saveState();
           renderStats();
           renderTabs();
+          renderCardAndQuiz();
         };
         quizOptionsEl.appendChild(b);
       });
+      if (selectedAnswer !== null) {
+        quizFeedbackEl.style.color = selectedAnswer === quiz.correct ? "var(--success)" : "var(--danger)";
+        quizFeedbackEl.textContent = `${selectedAnswer === quiz.correct ? "آفرین، پاسخ درست است." : "پاسخ درست را ببینید."} ${quiz.explain}`;
+      }
+      const answered = answers.filter(answer => answer !== null).length;
+      const correct = lesson.quizzes.reduce((total, question, index) =>
+        total + (answers[index] === question.correct ? 1 : 0), 0
+      );
+      quizResultEl.textContent = answered === 15
+        ? `نتیجه نهایی ${lesson.title}: ${correct} پاسخ درست از ۱۵`
+        : `نتیجه تا اینجا: ${correct} پاسخ درست؛ ${answered} سؤال از ۱۵ پاسخ داده شده است.`;
+      document.getElementById("previousQuestionBtn").disabled = state.quizIndex === 0;
+      document.getElementById("nextQuestionBtn").disabled = state.quizIndex === 14;
+      document.getElementById("previousCardBtn").disabled = state.cardIndex === 0;
+      document.getElementById("nextCardBtn").disabled = state.cardIndex === 14;
     }
 
     function render() {
@@ -538,17 +803,32 @@
       renderCardAndQuiz();
     };
     document.getElementById("nextCardBtn").onclick = () => {
-      const lesson = lessons[state.lessonIndex];
-      state.cardIndex = (state.cardIndex + 1) % lesson.cards.length;
+      state.cardIndex = Math.min(state.cardIndex + 1, 14);
       state.showMeaning = false;
+      saveState();
+      renderCardAndQuiz();
+    };
+    document.getElementById("previousCardBtn").onclick = () => {
+      state.cardIndex = Math.max(state.cardIndex - 1, 0);
+      state.showMeaning = false;
+      saveState();
+      renderCardAndQuiz();
+    };
+    document.getElementById("previousQuestionBtn").onclick = () => {
+      state.quizIndex = Math.max(state.quizIndex - 1, 0);
+      saveState();
+      renderCardAndQuiz();
+    };
+    document.getElementById("nextQuestionBtn").onclick = () => {
+      state.quizIndex = Math.min(state.quizIndex + 1, 14);
       saveState();
       renderCardAndQuiz();
     };
     document.getElementById("speakBtn").onclick = () => {
       const lesson = lessons[state.lessonIndex];
-      const card = lesson.cards[state.cardIndex % lesson.cards.length];
+      const card = lesson.cards[state.cardIndex];
       if ("speechSynthesis" in window) {
-        const utter = new SpeechSynthesisUtterance(card.word);
+        const utter = new SpeechSynthesisUtterance(card.words.map(item => item.word).join(". ") + ". " + card.sentence[0]);
         utter.lang = "en-US";
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(utter);
