@@ -358,6 +358,9 @@
 
     .grammar-box h3 { margin: 0 0 8px; }
     .grammar-example { direction: ltr; font-family: Arial, Helvetica, sans-serif; margin-top: 6px; }
+    .grammar-example-list { display: grid; gap: 10px; margin-top: 12px; }
+    .grammar-example-entry { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .grammar-example-translation { direction: rtl; color: #1e40af; margin-top: 4px; }
     .grammar-common-error { color: var(--danger); direction: ltr; font-family: Arial, Helvetica, sans-serif; }
 
     .number-groups {
@@ -1033,7 +1036,131 @@
         ["نقل قول غیرمستقیم", "برای بازگویی گفته‌های دیگران؛ زمان فعل معمولاً یک مرحله به گذشته می‌رود.", "فاعل + said/told + (that) + جمله", "He said that he was tired.", "او گفت که خسته بود."]
       ]
     );
+
+    const extraGrammarExamples = new Map(Object.entries({
+      "حال ساده (Simple Present)": [
+        ["He works at a bank.", "او در بانک کار می‌کند."],
+        ["We take the bus every morning.", "ما هر روز صبح با اتوبوس می‌رویم."],
+        ["Water boils at 100 degrees Celsius.", "آب در ۱۰۰ درجهٔ سانتی‌گراد می‌جوشد."],
+        ["Do they study English on Fridays?", "آیا آن‌ها جمعه‌ها انگلیسی می‌خوانند؟"]
+      ],
+      "حال استمراری (Present Continuous)": [
+        ["I am waiting for the doctor now.", "من الان منتظر پزشک هستم."],
+        ["She is talking to the bank teller.", "او با متصدی بانک صحبت می‌کند."],
+        ["They are not driving today.", "آن‌ها امروز رانندگی نمی‌کنند."],
+        ["Are you listening to the announcement?", "آیا به اطلاعیه گوش می‌دهید؟"]
+      ],
+      "حال کامل (Present Perfect)": [
+        ["I have visited the museum twice.", "من دو بار از موزه بازدید کرده‌ام."],
+        ["She has already booked a hotel.", "او قبلاً هتل رزرو کرده است."],
+        ["We have not received the email yet.", "ما هنوز ایمیل را دریافت نکرده‌ایم."],
+        ["Have you ever tried Persian food?", "آیا تا به حال غذای ایرانی امتحان کرده‌اید؟"]
+      ],
+      "حال کامل استمراری (Present Perfect Continuous)": [
+        ["They have been waiting for twenty minutes.", "آن‌ها بیست دقیقه است که منتظرند."],
+        ["I have been learning English since March.", "من از ماه مارس مشغول یادگیری انگلیسی هستم."],
+        ["It has been raining all morning.", "تمام صبح باران باریده است."],
+        ["How long have you been working here?", "چه مدتی است که اینجا کار می‌کنید؟"]
+      ],
+      "گذشته ساده (Simple Past)": [
+        ["She called the clinic yesterday.", "او دیروز با درمانگاه تماس گرفت."],
+        ["We took a taxi to the station.", "ما با تاکسی به ایستگاه رفتیم."],
+        ["He did not attend the meeting last week.", "او هفتهٔ گذشته در جلسه شرکت نکرد."],
+        ["Did you see the film on Saturday?", "آیا شنبه فیلم را دیدید؟"]
+      ],
+      "گذشته استمراری (Past Continuous)": [
+        ["They were walking in the park at noon.", "آن‌ها ظهر در پارک قدم می‌زدند."],
+        ["She was speaking to the doctor when I arrived.", "وقتی رسیدم، او با پزشک صحبت می‌کرد."],
+        ["We were not sleeping at midnight.", "ما نیمه‌شب خواب نبودیم."],
+        ["Were you waiting for the bus?", "آیا منتظر اتوبوس بودید؟"]
+      ],
+      "گذشته کامل (Past Perfect)": [
+        ["I had finished dinner before the guests arrived.", "پیش از رسیدن مهمان‌ها شام را تمام کرده بودم."],
+        ["She had left the bank before it closed.", "او پیش از بسته‌شدن بانک از آنجا رفته بود."],
+        ["They had not seen snow before that trip.", "آن‌ها پیش از آن سفر برف ندیده بودند."],
+        ["Had you booked a room before you travelled?", "آیا پیش از سفر اتاق رزرو کرده بودید؟"]
+      ],
+      "گذشته کامل استمراری (Past Perfect Continuous)": [
+        ["We had been driving for three hours before we stopped.", "پیش از توقف، سه ساعت رانندگی کرده بودیم."],
+        ["She had been studying all evening before the exam.", "او پیش از امتحان تمام عصر درس خوانده بود."],
+        ["It had been snowing for hours when the road closed.", "وقتی جاده بسته شد، ساعت‌ها بود برف می‌بارید."],
+        ["How long had they been waiting before the bus came?", "پیش از رسیدن اتوبوس، چه مدتی منتظر مانده بودند؟"]
+      ],
+      "آینده ساده (Simple Future)": [
+        ["I will call the doctor tomorrow.", "فردا با پزشک تماس خواهم گرفت."],
+        ["She will help you with the form.", "او در پرکردن فرم به شما کمک خواهد کرد."],
+        ["We will not be late for the train.", "ما برای قطار دیر نخواهیم کرد."],
+        ["Will they visit the museum next week?", "آیا آن‌ها هفتهٔ آینده از موزه دیدن خواهند کرد؟"]
+      ],
+      "آینده استمراری (Future Continuous)": [
+        ["At noon, I will be meeting the bank manager.", "ظهر با مدیر بانک جلسه خواهم داشت."],
+        ["This time tomorrow, we will be flying to Tehran.", "فردا همین موقع در حال پرواز به تهران خواهیم بود."],
+        ["She will not be working on Friday.", "او جمعه کار نخواهد کرد."],
+        ["Will you be using the car this evening?", "امشب از ماشین استفاده خواهید کرد؟"]
+      ],
+      "آینده کامل (Future Perfect)": [
+        ["By Friday, I will have completed the application.", "تا جمعه فرم درخواست را تکمیل کرده‌ام."],
+        ["They will have arrived before sunset.", "آن‌ها پیش از غروب رسیده‌اند."],
+        ["She will not have finished the course by June.", "او تا ماه ژوئن دوره را به پایان نخواهد رساند."],
+        ["Will you have saved enough money by next year?", "آیا تا سال آینده به‌اندازهٔ کافی پول پس‌انداز کرده‌اید؟"]
+      ],
+      "آینده کامل استمراری (Future Perfect Continuous)": [
+        ["By noon, he will have been driving for five hours.", "تا ظهر، پنج ساعت خواهد بود که رانندگی می‌کند."],
+        ["In May, I will have been working here for two years.", "در ماه مه، دو سال خواهد بود که اینجا کار می‌کنم."],
+        ["By midnight, they will have been travelling for a day.", "تا نیمه‌شب، یک روز خواهد بود که در سفر هستند."],
+        ["How long will she have been studying by the exam date?", "تا روز امتحان، او چه مدتی درس خوانده خواهد بود؟"]
+      ],
+      "افعال وجهی": [
+        ["You can use this card at the ATM.", "می‌توانید از این کارت در خودپرداز استفاده کنید."],
+        ["May I make an appointment for Monday?", "آیا اجازه دارم برای دوشنبه وقت بگیرم؟"],
+        ["Passengers must wear seat belts.", "مسافران باید کمربند ایمنی ببندند."],
+        ["You should carry your passport with you.", "بهتر است گذرنامه‌تان را همراه داشته باشید."]
+      ],
+      "شرطی صفر": [
+        ["If you heat ice, it melts.", "اگر یخ را گرم کنید، آب می‌شود."],
+        ["If people do not drink water, they get thirsty.", "اگر مردم آب ننوشند، تشنه می‌شوند."],
+        ["If the traffic light turns red, cars stop.", "اگر چراغ راهنمایی قرمز شود، ماشین‌ها می‌ایستند."],
+        ["If you press this button, the door opens.", "اگر این دکمه را فشار دهید، در باز می‌شود."]
+      ],
+      "شرطی نوع اول": [
+        ["If you leave now, you will catch the bus.", "اگر الان راه بیفتید، به اتوبوس می‌رسید."],
+        ["If it is sunny tomorrow, we will go to the park.", "اگر فردا هوا آفتابی باشد، به پارک می‌رویم."],
+        ["She will call the clinic if her fever continues.", "اگر تبش ادامه پیدا کند، با درمانگاه تماس می‌گیرد."],
+        ["If they finish early, they will join the party.", "اگر زود تمام کنند، به مهمانی می‌آیند."]
+      ],
+      "شرطی نوع دوم": [
+        ["If I lived near the university, I would walk to class.", "اگر نزدیک دانشگاه زندگی می‌کردم، پیاده به کلاس می‌رفتم."],
+        ["She would travel more if she had more free time.", "اگر وقت آزاد بیشتری داشت، بیشتر سفر می‌کرد."],
+        ["If he knew the answer, he would tell us.", "اگر جواب را می‌دانست، به ما می‌گفت."],
+        ["What would you buy if you won the prize?", "اگر برندهٔ جایزه می‌شدید، چه می‌خریدید؟"]
+      ],
+      "شرطی نوع سوم": [
+        ["If we had left earlier, we would have caught the train.", "اگر زودتر راه افتاده بودیم، به قطار می‌رسیدیم."],
+        ["She would have passed the exam if she had studied more.", "اگر بیشتر درس خوانده بود، در امتحان قبول می‌شد."],
+        ["If they had booked a table, they would not have waited.", "اگر میز رزرو کرده بودند، منتظر نمی‌ماندند."],
+        ["What would you have done if you had missed the flight?", "اگر از پرواز جا می‌ماندید، چه کار می‌کردید؟"]
+      ],
+      "جمله مجهول": [
+        ["English is taught at this school.", "در این مدرسه انگلیسی تدریس می‌شود."],
+        ["The new bridge was opened last month.", "پل جدید ماه گذشته افتتاح شد."],
+        ["The documents have been signed.", "مدارک امضا شده‌اند."],
+        ["Your appointment will be confirmed by email.", "وقت ملاقات شما با ایمیل تأیید خواهد شد."]
+      ],
+      "نقل قول غیرمستقیم": [
+        ["Sara said that she was tired.", "سارا گفت که خسته بود."],
+        ["The teacher told us that the exam started at nine.", "معلم به ما گفت امتحان ساعت نه شروع می‌شود."],
+        ["He asked me where the station was.", "او از من پرسید ایستگاه کجا بود."],
+        ["They said that they would visit us the next day.", "آن‌ها گفتند روز بعد به دیدن ما می‌آیند."]
+      ]
+    }));
     lessons.push(...extraLessons.slice(0, 19), numberLesson, ...grammarLessons, structuresLesson);
+    [...grammarLessons, structuresLesson].forEach(lesson => {
+      lesson.grammar.forEach(([name]) => {
+        if (1 + (extraGrammarExamples.get(name)?.length || 0) < 5) {
+          throw new Error(`Grammar topic "${name}" must have at least five examples.`);
+        }
+      });
+    });
     const STORAGE_KEY = "dayan_academy_state_v4";
     const LEGACY_STORAGE_KEYS = ["dayan_academy_state_v3", "dayan_academy_state_v2", "dayan_academy_state_v1"];
     const savedState = JSON.parse(
@@ -1327,18 +1454,41 @@
         box.className = "grammar-box";
         const commonError = lesson.grammar.find(item => item[0] === name)?.[5];
         const errorReason = lesson.grammar.find(item => item[0] === name)?.[6];
-        box.innerHTML = `<h3>${name}</h3><p>${usage}</p><p><strong>ساختار:</strong> ${formula}</p><div class="grammar-example">${example}</div><div>${translation}</div>`;
-        const exampleAudio = document.createElement("button");
-        exampleAudio.className = "btn btn-secondary";
-        exampleAudio.type = "button";
-        exampleAudio.textContent = "🔊 پخش مثال";
-        exampleAudio.onclick = () => speakText(example, 1);
-        const exampleSlowAudio = document.createElement("button");
-        exampleSlowAudio.className = "btn btn-secondary";
-        exampleSlowAudio.type = "button";
-        exampleSlowAudio.textContent = "🐢 آهسته ۰٫۵×";
-        exampleSlowAudio.onclick = () => speakText(example, 0.5);
-        box.append(exampleAudio, exampleSlowAudio);
+        const introduction = document.createElement("div");
+        introduction.innerHTML = `<h3>${name}</h3><p>${usage}</p><p><strong>ساختار:</strong> ${formula}</p>`;
+        box.appendChild(introduction);
+        const examples = [[example, translation], ...(extraGrammarExamples.get(name) || [])];
+        const examplesHeading = document.createElement("h4");
+        examplesHeading.textContent = `۵ مثال برای ${name}`;
+        const examplesList = document.createElement("div");
+        examplesList.className = "grammar-example-list";
+        examples.forEach(([english, persian], index) => {
+          const exampleRow = document.createElement("div");
+          exampleRow.className = "grammar-example-entry";
+          const englishExample = document.createElement("div");
+          englishExample.className = "grammar-example";
+          englishExample.dir = "ltr";
+          englishExample.textContent = `${index + 1}. ${english}`;
+          const persianExample = document.createElement("div");
+          persianExample.className = "grammar-example-translation";
+          persianExample.textContent = persian;
+          const audioActions = document.createElement("div");
+          audioActions.className = "actions";
+          const normalAudio = document.createElement("button");
+          normalAudio.className = "btn btn-secondary";
+          normalAudio.type = "button";
+          normalAudio.textContent = "🔊 پخش مثال";
+          normalAudio.onclick = () => speakText(english, 1);
+          const slowAudio = document.createElement("button");
+          slowAudio.className = "btn btn-secondary";
+          slowAudio.type = "button";
+          slowAudio.textContent = "🐢 آهسته ۰٫۵×";
+          slowAudio.onclick = () => speakText(english, 0.5);
+          audioActions.append(normalAudio, slowAudio);
+          exampleRow.append(englishExample, persianExample, audioActions);
+          examplesList.appendChild(exampleRow);
+        });
+        box.append(examplesHeading, examplesList);
         if (commonError) {
           const error = document.createElement("p");
           error.className = "grammar-common-error";

@@ -1,4 +1,4 @@
-const CACHE_NAME = "dayan-academy-v6";
+const CACHE_NAME = "dayan-academy-v7";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
