@@ -120,7 +120,10 @@
       grid-template-columns: minmax(0, 1fr);
       gap: 8px;
       margin-bottom: 20px;
+      scroll-margin-top: 120px;
     }
+
+    #lessonStart { scroll-margin-top: 120px; }
 
     .lessons {
       display: grid;
@@ -518,9 +521,12 @@
     </div>
 
     <section class="lesson-categories" id="lessonTabs"></section>
+    <div class="actions">
+      <button class="btn btn-secondary" id="showAllLessonsBtn" type="button" hidden>نمایش همهٔ درس‌ها</button>
+    </div>
 
-    <section class="panel" data-tone="purple">
-      <div class="panel-header"><h2>معرفی درس</h2></div>
+    <section class="panel" data-tone="purple" id="lessonStart">
+      <div class="panel-header"><h2 id="lessonTitle">شروع درس</h2></div>
       <p id="lessonDescription"></p>
     </section>
 
@@ -548,7 +554,7 @@
 
     <section class="panel" data-tone="gold">
       <div class="panel-header">
-        <h2 id="lessonTitle">فلش‌کارت تعاملی</h2>
+        <h2>فلش‌کارت تعاملی</h2>
         <div class="actions">
           <button class="btn btn-secondary" id="speakNormalBtn" type="button">🔊 پخش عادی</button>
           <button class="btn btn-secondary" id="speakSlowBtn" type="button">🐢 پخش آهسته (۰٫۵×)</button>
@@ -1349,6 +1355,7 @@
       lessonIndex: 0,
       cardIndex: 0,
       quizIndex: 0,
+      lessonSelected: false,
       score: 0,
       completed: [],
       quizAnswers: {},
@@ -1457,7 +1464,16 @@
 
     function renderTabs() {
       lessonTabsEl.innerHTML = "";
+      const showAllLessonsButton = document.getElementById("showAllLessonsBtn");
+      showAllLessonsButton.hidden = !state.lessonSelected;
       lessonCategories.forEach(category => {
+        const categoryLessons = lessons
+          .map((lesson, index) => ({ lesson, index }))
+          .filter(({ lesson, index }) =>
+            lessonCategory(lesson.id) === category &&
+            (!state.lessonSelected || index === state.lessonIndex)
+          );
+        if (categoryLessons.length === 0) return;
         const group = document.createElement("section");
         group.className = "lesson-category";
         const heading = document.createElement("h2");
@@ -1465,8 +1481,7 @@
         group.appendChild(heading);
         const cards = document.createElement("div");
         cards.className = "lessons";
-        lessons.forEach((lesson, idx) => {
-          if (lessonCategory(lesson.id) !== category) return;
+        categoryLessons.forEach(({ lesson, index: idx }) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = `lesson-btn ${idx === state.lessonIndex ? "active" : ""}`;
@@ -1477,8 +1492,10 @@
             state.lessonIndex = idx;
             state.cardIndex = 0;
             state.quizIndex = 0;
+            state.lessonSelected = true;
             saveState();
             render();
+            document.getElementById("lessonStart").scrollIntoView({ behavior: "smooth", block: "start" });
           };
           cards.appendChild(btn);
         });
@@ -1486,6 +1503,13 @@
         lessonTabsEl.appendChild(group);
       });
     }
+
+    document.getElementById("showAllLessonsBtn").onclick = () => {
+      state.lessonSelected = false;
+      saveState();
+      renderTabs();
+      document.getElementById("lessonTabs").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
 
     function sentenceChoices(lesson, sentenceIndex) {
       const correctAnswer = lesson.sentences[sentenceIndex][1];
