@@ -1,5 +1,5 @@
-const CACHE_NAME = "dayan-academy-v11";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "dayan-academy-v12";
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./dayan-academy-qr.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
