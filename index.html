@@ -28,16 +28,17 @@
       --green-border: #4ade80;
       --bronze-bg: #f5e3d3;
       --bronze-border: #c08457;
+      --sentence-text: #17324d;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: Vazirmatn, Tahoma, system-ui, -apple-system, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.85;
     }
 
     header {
@@ -114,11 +115,32 @@
       transition: width 0.3s ease;
     }
 
+    .lesson-categories {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
     .lessons {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
+    }
+
+    .lesson-category {
+      margin-bottom: 16px;
+    }
+
+    .lesson-category h2 {
+      font-size: 1.05rem;
+      margin: 0 0 8px;
+    }
+
+    .lesson-category .lessons {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      margin-bottom: 0;
     }
 
     .lesson-btn {
@@ -218,6 +240,7 @@
     }
 
     .word {
+      font-family: Arial, Helvetica, sans-serif;
       font-size: 1.25rem;
       font-weight: 700;
       color: var(--primary-dark);
@@ -237,11 +260,14 @@
 
     .sentence-box {
       direction: ltr;
-      background: linear-gradient(135deg, #dcfce7, #f0fdf4);
+      background: #fff;
       border: 1.5px solid var(--green-border);
       border-radius: var(--radius);
       padding: 18px;
       text-align: center;
+      margin-bottom: 8px;
+      color: var(--sentence-text);
+      line-height: 1.9;
     }
 
     .sentence-box[data-tone="purple"] { background: linear-gradient(135deg, #fff, var(--purple-bg)); border-color: var(--purple-border); }
@@ -252,6 +278,15 @@
     .sentence-translation {
       direction: rtl;
       margin-top: 8px;
+      color: #1e40af;
+    }
+
+    .sentence-vocabulary {
+      font-weight: 800;
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-underline-offset: 3px;
     }
 
     .vocabulary-grid {
@@ -272,6 +307,31 @@
       font-weight: 800;
     }
 
+    .dictation-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .dictation-box input {
+      min-width: min(100%, 260px);
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      direction: ltr;
+    }
+
+    .quiz-review-item {
+      background: #fff;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
     .grammar-box {
       background: linear-gradient(135deg, #f3e8ff, #fff);
       border: 1.5px solid var(--purple-border);
@@ -281,7 +341,8 @@
     }
 
     .grammar-box h3 { margin: 0 0 8px; }
-    .grammar-example { direction: ltr; margin-top: 6px; }
+    .grammar-example { direction: ltr; font-family: Arial, Helvetica, sans-serif; margin-top: 6px; }
+    .grammar-common-error { color: var(--danger); direction: ltr; font-family: Arial, Helvetica, sans-serif; }
 
     .number-groups {
       display: flex;
@@ -295,6 +356,22 @@
       background: #fff8dc;
       padding: 8px 12px;
     }
+
+    #backToTop {
+      position: fixed;
+      inset-inline-end: 18px;
+      bottom: 18px;
+      z-index: 20;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      color: #fff;
+      background: var(--primary-dark);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.2);
+      cursor: pointer;
+    }
+
+    #backToTop[hidden] { display: none; }
 
     .actions {
       display: flex;
@@ -357,6 +434,26 @@
       font-weight: 600;
       min-height: 24px;
     }
+
+    @media print {
+      body { background: #fff; color: #000; font-size: 11pt; }
+      header, .progress-wrap, #lessonTabs, .actions, #backToTop, #printBtn,
+      #quizOptions, #quizFeedback, #quizReview, #listenQuestionBtn, .panel-header button {
+        display: none !important;
+      }
+      main { max-width: none; margin: 0; padding: 0; }
+      .panel, .lesson-btn, .sentence-box, .grammar-box {
+        break-inside: avoid;
+        box-shadow: none;
+        background: #fff !important;
+        border-color: #999 !important;
+      }
+      .panel[hidden] { display: none !important; }
+      .quiz-options { display: grid !important; }
+      .option-btn { display: block; background: #fff !important; }
+      .vocabulary-word.first-use { color: #b91c1c !important; }
+      .sentence-translation { color: #1e40af !important; }
+    }
   </style>
 </head>
 <body>
@@ -384,12 +481,19 @@
       </div>
     </section>
 
-    <section class="lessons" id="lessonTabs"></section>
+    <div class="actions">
+      <button class="btn btn-secondary" id="printBtn" type="button">چاپ / ذخیره به PDF</button>
+    </div>
+
+    <section class="lesson-categories" id="lessonTabs"></section>
 
     <section class="panel" data-tone="gold">
       <div class="panel-header">
         <h2 id="lessonTitle">فلش‌کارت تعاملی</h2>
-        <button class="btn btn-secondary" id="speakBtn" type="button">🔊 تلفظ صوتی</button>
+        <div class="actions">
+          <button class="btn btn-secondary" id="speakNormalBtn" type="button">🔊 پخش عادی</button>
+          <button class="btn btn-secondary" id="speakSlowBtn" type="button">🐢 پخش آهسته (۰٫۸×)</button>
+        </div>
       </div>
 
       <div class="flashcard" id="flashcard" title="برای دیدن معنی کلیک کنید">
@@ -402,6 +506,14 @@
         <button class="btn btn-secondary" id="flipBtn" type="button">نمایش / مخفی کردن معنی</button>
         <button class="btn btn-secondary" id="previousCardBtn" type="button">کارت قبلی</button>
         <button class="btn btn-primary" id="nextCardBtn" type="button">کارت بعدی</button>
+      </div>
+      <div class="dictation-box">
+        <label for="dictationInput">گوش کنید و واژهٔ روی کارت را بنویسید:</label>
+        <div class="actions">
+          <input id="dictationInput" type="text" autocomplete="off" lang="en" />
+          <button class="btn btn-secondary" id="checkDictationBtn" type="button">بررسی پاسخ</button>
+        </div>
+        <div class="feedback" id="dictationFeedback" aria-live="polite"></div>
       </div>
     </section>
 
@@ -438,6 +550,7 @@
         <span id="quizCount"></span>
       </div>
       <div id="quizQuestion" style="font-weight:600;"></div>
+      <button class="btn btn-secondary" id="listenQuestionBtn" type="button" hidden>پخش سؤال شنیداری</button>
       <div class="quiz-options" id="quizOptions"></div>
       <div class="feedback" id="quizFeedback"></div>
       <div class="actions">
@@ -445,8 +558,10 @@
         <button class="btn btn-primary" id="nextQuestionBtn" type="button">سؤال بعدی</button>
       </div>
       <div class="feedback" id="quizResult" aria-live="polite"></div>
+      <div id="quizReview"></div>
     </section>
   </main>
+  <button id="backToTop" type="button" hidden aria-label="بازگشت به بالای صفحه">↑ بازگشت به بالا</button>
 
   <script>
     const commonVocabulary = [
@@ -480,6 +595,27 @@
       if (completeVocabulary.length < 50) {
         throw new Error(`${title} must contain at least 50 unique vocabulary items.`);
       }
+      const contextSentences = {
+        banking: [
+          ["At the bank, I would like to open a savings account.", "در بانک می‌خواهم یک حساب پس‌انداز باز کنم."],
+          ["Could you check my account balance, please?", "ممکن است لطفاً موجودی حسابم را بررسی کنید؟"],
+          ["I need to withdraw cash from the ATM.", "باید از خودپرداز پول نقد برداشت کنم."]
+        ],
+        "doctor-visit": [
+          ["I have a headache and a fever.", "سردرد و تب دارم."],
+          ["The doctor wrote a prescription for me.", "پزشک برایم نسخه نوشت."],
+          ["I have an appointment at the clinic at ten.", "ساعت ده در درمانگاه وقت ویزیت دارم."]
+        ],
+        appointments: [
+          ["I would like to make an appointment for tomorrow.", "می‌خواهم برای فردا وقت ملاقات بگیرم."],
+          ["Could we reschedule my appointment, please?", "ممکن است لطفاً زمان قرارم را عوض کنیم؟"]
+        ],
+        "traffic-safety": [
+          ["Please wear your seat belt and obey the speed limit.", "لطفاً کمربند ایمنی ببندید و محدودیت سرعت را رعایت کنید."],
+          ["Stop at the red light and let pedestrians cross.", "پشت چراغ قرمز بایستید و اجازه دهید عابران عبور کنند."]
+        ]
+      };
+      sentences.push(...(contextSentences[id] || []));
       while (sentences.length < 30) {
         const [word, meaning] = completeVocabulary[sentences.length];
         sentences.push([
@@ -502,7 +638,13 @@
         const correct = index % 4;
         const answerOptions = options.slice(1);
         answerOptions.splice(correct, 0, meaning);
-        return { question: `معنی واژهٔ «${word}» چیست؟`, options: answerOptions, correct, explain: `${word}: ${meaning}` };
+        return {
+          question: numbers ? "عدد انگلیسی پخش‌شده کدام است؟" : `معنی واژهٔ «${word}» چیست؟`,
+          options: numbers ? answerOptions.map(option => option.split(" ")[0]) : answerOptions,
+          correct,
+          explain: `${word}: ${meaning}`,
+          word
+        };
       });
       return { id, title, vocabulary: completeVocabulary, sentences, cards, quizzes, grammar, numbers };
     }
@@ -760,30 +902,30 @@
         id: "present-tenses",
         title: "درس ۲۷: چهار زمان حال انگلیسی",
         grammar: [
-          ["حال ساده (Simple Present)", "عادت‌ها، واقعیت‌ها و برنامه‌های ثابت.", "فاعل + شکل ساده فعل (برای he/she/it، فعل+s/es)", "She studies English every day.", "او هر روز انگلیسی می‌خواند."],
-          ["حال استمراری (Present Continuous)", "کاری که اکنون یا در یک دوره موقت در حال انجام است.", "فاعل + am/is/are + فعل+ing", "They are studying now.", "آن‌ها اکنون در حال درس خواندن هستند."],
-          ["حال کامل (Present Perfect)", "تجربه یا کاری که انجام شده و نتیجه‌اش به حال مربوط است.", "فاعل + have/has + قسمت سوم فعل", "I have finished my homework.", "من تکالیفم را تمام کرده‌ام."],
-          ["حال کامل استمراری (Present Perfect Continuous)", "کاری که در گذشته شروع شده و تا حال ادامه داشته است.", "فاعل + have/has been + فعل+ing", "She has been studying for two hours.", "او دو ساعت است که درس می‌خواند."]
+          ["حال ساده (Simple Present)", "عادت‌ها، واقعیت‌ها و برنامه‌های ثابت.", "فاعل + شکل ساده فعل (برای he/she/it، فعل+s/es)", "She studies English every day.", "او هر روز انگلیسی می‌خواند.", "She study English every day.", "برای سوم‌شخص مفرد به فعل s یا es اضافه می‌شود."],
+          ["حال استمراری (Present Continuous)", "کاری که اکنون یا در یک دوره موقت در حال انجام است.", "فاعل + am/is/are + فعل+ing", "They are studying now.", "آن‌ها اکنون در حال درس خواندن هستند.", "They studying now.", "فعل استمراری به فعل کمکی am/is/are نیاز دارد."],
+          ["حال کامل (Present Perfect)", "تجربه یا کاری که انجام شده و نتیجه‌اش به حال مربوط است.", "فاعل + have/has + قسمت سوم فعل", "I have finished my homework.", "من تکالیفم را تمام کرده‌ام.", "I have finish my homework.", "بعد از have/has از قسمت سوم فعل استفاده می‌شود."],
+          ["حال کامل استمراری (Present Perfect Continuous)", "کاری که در گذشته شروع شده و تا حال ادامه داشته است.", "فاعل + have/has been + فعل+ing", "She has been studying for two hours.", "او دو ساعت است که درس می‌خواند.", "She has studying for two hours.", "در این زمان been پیش از فعل ing دار می‌آید."]
         ]
       },
       {
         id: "past-tenses",
         title: "درس ۲۸: چهار زمان گذشته انگلیسی",
         grammar: [
-          ["گذشته ساده (Simple Past)", "کاری که در گذشته تمام شده است.", "فاعل + شکل گذشته فعل", "We visited the museum yesterday.", "ما دیروز از موزه دیدن کردیم."],
-          ["گذشته استمراری (Past Continuous)", "کاری که در زمان مشخصی در گذشته در جریان بوده است.", "فاعل + was/were + فعل+ing", "I was reading at eight o'clock.", "من ساعت هشت مشغول مطالعه بودم."],
-          ["گذشته کامل (Past Perfect)", "کاری که پیش از کار دیگری در گذشته تمام شده بود.", "فاعل + had + قسمت سوم فعل", "The train had left before we arrived.", "قطار پیش از رسیدن ما حرکت کرده بود."],
-          ["گذشته کامل استمراری (Past Perfect Continuous)", "مدت ادامه یک کار تا پیش از زمان یا رویدادی در گذشته.", "فاعل + had been + فعل+ing", "He had been waiting for an hour.", "او یک ساعت منتظر مانده بود."]
+          ["گذشته ساده (Simple Past)", "کاری که در گذشته تمام شده است.", "فاعل + شکل گذشته فعل", "We visited the museum yesterday.", "ما دیروز از موزه دیدن کردیم.", "We visit the museum yesterday.", "برای کار تمام‌شده در گذشته، فعل را به شکل گذشته می‌بریم."],
+          ["گذشته استمراری (Past Continuous)", "کاری که در زمان مشخصی در گذشته در جریان بوده است.", "فاعل + was/were + فعل+ing", "I was reading at eight o'clock.", "من ساعت هشت مشغول مطالعه بودم.", "I were reading at eight.", "با I از was و با you/we/they از were استفاده می‌شود."],
+          ["گذشته کامل (Past Perfect)", "کاری که پیش از کار دیگری در گذشته تمام شده بود.", "فاعل + had + قسمت سوم فعل", "The train had left before we arrived.", "قطار پیش از رسیدن ما حرکت کرده بود.", "The train had leave before we arrived.", "بعد از had از قسمت سوم فعل می‌آید."],
+          ["گذشته کامل استمراری (Past Perfect Continuous)", "مدت ادامه یک کار تا پیش از زمان یا رویدادی در گذشته.", "فاعل + had been + فعل+ing", "He had been waiting for an hour.", "او یک ساعت منتظر مانده بود.", "He had waiting for an hour.", "ساختار درست شامل had been و فعل ing دار است."]
         ]
       },
       {
         id: "future-tenses",
         title: "درس ۲۹: چهار زمان آینده انگلیسی",
         grammar: [
-          ["آینده ساده (Simple Future)", "پیش‌بینی، قول یا تصمیمی که همان لحظه گرفته می‌شود.", "فاعل + will + شکل ساده فعل", "I will call you tomorrow.", "فردا با تو تماس خواهم گرفت."],
-          ["آینده استمراری (Future Continuous)", "کاری که در زمان مشخصی در آینده در جریان خواهد بود.", "فاعل + will be + فعل+ing", "This time tomorrow, we will be travelling.", "فردا همین موقع در حال سفر خواهیم بود."],
-          ["آینده کامل (Future Perfect)", "کاری که تا زمان مشخصی در آینده تمام خواهد شد.", "فاعل + will have + قسمت سوم فعل", "She will have finished by noon.", "او تا ظهر کارش را تمام کرده خواهد بود."],
-          ["آینده کامل استمراری (Future Perfect Continuous)", "مدت ادامه کار تا زمان مشخصی در آینده.", "فاعل + will have been + فعل+ing", "By June, I will have been working here for a year.", "تا ژوئن، یک سال خواهد بود که اینجا کار می‌کنم."]
+          ["آینده ساده (Simple Future)", "پیش‌بینی، قول یا تصمیمی که همان لحظه گرفته می‌شود.", "فاعل + will + شکل ساده فعل", "I will call you tomorrow.", "فردا با تو تماس خواهم گرفت.", "I will calls you tomorrow.", "بعد از will همیشه شکل ساده فعل می‌آید."],
+          ["آینده استمراری (Future Continuous)", "کاری که در زمان مشخصی در آینده در جریان خواهد بود.", "فاعل + will be + فعل+ing", "This time tomorrow, we will be travelling.", "فردا همین موقع در حال سفر خواهیم بود.", "We will travelling tomorrow.", "در این زمان be پس از will لازم است."],
+          ["آینده کامل (Future Perfect)", "کاری که تا زمان مشخصی در آینده تمام خواهد شد.", "فاعل + will have + قسمت سوم فعل", "She will have finished by noon.", "او تا ظهر کارش را تمام کرده خواهد بود.", "She will has finished by noon.", "بعد از will have، قسمت سوم فعل می‌آید؛ نه has."],
+          ["آینده کامل استمراری (Future Perfect Continuous)", "مدت ادامه کار تا زمان مشخصی در آینده.", "فاعل + will have been + فعل+ing", "By June, I will have been working here for a year.", "تا ژوئن، یک سال خواهد بود که اینجا کار می‌کنم.", "I will have working here for a year.", "been پیش از فعل ing دار لازم است."]
         ]
       }
     ];
@@ -801,6 +943,13 @@
         ["You should wear a seat belt.", "بهتر است کمربند ایمنی ببندید."],
         ["You must stop at a red light.", "باید پشت چراغ قرمز توقف کنید."],
         ["Could you help me, please?", "ممکن است لطفاً به من کمک کنید؟"],
+        ["Could you repeat that, please?", "ممکن است لطفاً آن را تکرار کنید؟"],
+        ["I do not understand. Could you explain it another way?", "متوجه نمی‌شوم. ممکن است طور دیگری توضیح دهید؟"],
+        ["Please speak more slowly.", "لطفاً آهسته‌تر صحبت کنید."],
+        ["Please call emergency services.", "لطفاً با خدمات اورژانس تماس بگیرید."],
+        ["I need an ambulance.", "به آمبولانس نیاز دارم."],
+        ["This is an emergency. Please help me.", "این یک وضعیت اضطراری است. لطفاً کمکم کنید."],
+        ["What number should I call in an emergency?", "در وضعیت اضطراری با چه شماره‌ای تماس بگیرم؟"],
         ["If it rains, we will stay home.", "اگر باران ببارد، در خانه می‌مانیم."],
         ["If I had more time, I would travel.", "اگر وقت بیشتری داشتم، سفر می‌کردم."],
         ["If she had left earlier, she would have caught the bus.", "اگر او زودتر راه افتاده بود، به اتوبوس می‌رسید."],
@@ -886,6 +1035,18 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function speakText(text, rate = 1) {
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        quizFeedbackEl.textContent = "پخش صوتی در این مرورگر در دسترس نیست.";
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = rate;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    }
+
     saveState();
 
     function renderStats() {
@@ -900,24 +1061,47 @@
       document.getElementById("progressFill").style.width = `${pct}%`;
     }
 
+    function lessonCategory(id) {
+      const categoryGroups = {
+        "اداری و بانک": ["banking", "appointments", "university"],
+        "سلامت و حمل‌ونقل": ["doctor-visit", "traffic-safety", "city-driving", "transport", "travel"],
+        "گرامر و اعداد": ["grammar", "present-tenses", "past-tenses", "future-tenses", "grammar-structures", "numbers"],
+        "زندگی روزمره": ["greetings", "grammar", "food", "daily-routine", "shopping", "tourism", "city-life", "school-life", "supermarket", "parties", "park-nature", "library", "concert", "cinema-theatre", "internet", "clothing", "colors"]
+      };
+      return Object.keys(categoryGroups).find(category => categoryGroups[category].includes(id)) || "زندگی روزمره";
+    }
+
     function renderTabs() {
       lessonTabsEl.innerHTML = "";
-      lessons.forEach((lesson, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `lesson-btn ${idx === state.lessonIndex ? "active" : ""}`;
-        btn.dataset.tone = tones[idx % tones.length];
-        const isDone = state.completed.includes(lesson.id) ? " ✓" : "";
-        btn.innerHTML = `<strong>${lesson.title}${isDone}</strong><div style="font-size:0.82rem;color:#64748b;">${lesson.vocabulary.length} واژه · ${lesson.cards.length} کارت · ${lesson.sentences.length} جمله · ۳۰ آزمون</div>`;
-        btn.onclick = () => {
-          state.lessonIndex = idx;
-          state.cardIndex = 0;
-          state.quizIndex = 0;
-          state.showMeaning = false;
-          saveState();
-          render();
-        };
-        lessonTabsEl.appendChild(btn);
+      const categories = ["زندگی روزمره", "اداری و بانک", "سلامت و حمل‌ونقل", "گرامر و اعداد"];
+      categories.forEach(category => {
+        const group = document.createElement("section");
+        group.className = "lesson-category";
+        const heading = document.createElement("h2");
+        heading.textContent = category;
+        group.appendChild(heading);
+        const cards = document.createElement("div");
+        cards.className = "lessons";
+        lessons.forEach((lesson, idx) => {
+          if (lessonCategory(lesson.id) !== category) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `lesson-btn ${idx === state.lessonIndex ? "active" : ""}`;
+          btn.dataset.tone = tones[idx % tones.length];
+          const isDone = state.completed.includes(lesson.id) ? " ✓" : "";
+          btn.innerHTML = `<strong>${lesson.title}${isDone}</strong><div style="font-size:0.82rem;color:#64748b;">${lesson.vocabulary.length} واژه · ${lesson.cards.length} کارت · ${lesson.sentences.length} جمله · ۳۰ آزمون</div>`;
+          btn.onclick = () => {
+            state.lessonIndex = idx;
+            state.cardIndex = 0;
+            state.quizIndex = 0;
+            state.showMeaning = false;
+            saveState();
+            render();
+          };
+          cards.appendChild(btn);
+        });
+        group.appendChild(cards);
+        lessonTabsEl.appendChild(group);
       });
     }
 
@@ -952,7 +1136,27 @@
         const sentenceBox = document.createElement("div");
         sentenceBox.className = "sentence-box";
         sentenceBox.dataset.tone = tone;
-        sentenceBox.innerHTML = `<strong>${index + 1}. ${text}</strong><div class="sentence-translation">${meaning}</div>`;
+        const sentenceText = document.createElement("strong");
+        sentenceText.dir = "ltr";
+        sentenceText.textContent = `${index + 1}. ${text}`;
+        const englishVocabulary = lesson.vocabulary.find(([word]) =>
+          text.toLocaleLowerCase().includes(word.toLocaleLowerCase())
+        )?.[0];
+        if (englishVocabulary) {
+          const sentenceContent = text;
+          const matchStart = sentenceContent.toLocaleLowerCase().indexOf(englishVocabulary.toLocaleLowerCase());
+          const highlighted = document.createElement("span");
+          highlighted.className = "sentence-vocabulary";
+          highlighted.textContent = sentenceContent.slice(matchStart, matchStart + englishVocabulary.length);
+          const prefix = document.createTextNode(`${index + 1}. ${sentenceContent.slice(0, matchStart)}`);
+          const suffix = document.createTextNode(sentenceContent.slice(matchStart + englishVocabulary.length));
+          sentenceText.textContent = "";
+          sentenceText.append(prefix, highlighted, suffix);
+        }
+        const translation = document.createElement("div");
+        translation.className = "sentence-translation";
+        translation.textContent = meaning;
+        sentenceBox.append(sentenceText, translation);
         sentenceList.appendChild(sentenceBox);
       });
       document.getElementById("vocabularyCount").textContent = `${lesson.vocabulary.length} واژه`;
@@ -961,7 +1165,10 @@
       lesson.vocabulary.forEach(([word, meaning]) => {
         const item = document.createElement("div");
         item.className = "vocabulary-item";
-        item.innerHTML = `<span class="vocabulary-word first-use">${word}</span> — ${meaning}`;
+        const term = document.createElement("span");
+        term.className = "vocabulary-word first-use";
+        term.textContent = word;
+        item.append(term, document.createTextNode(` — ${meaning}`));
         vocabularyList.appendChild(item);
       });
       const grammarPanel = document.getElementById("grammarPanel");
@@ -971,7 +1178,17 @@
       (lesson.grammar || []).forEach(([name, usage, formula, example, translation]) => {
         const box = document.createElement("div");
         box.className = "grammar-box";
+        const commonError = lesson.grammar.find(item => item[0] === name)?.[5];
+        const errorReason = lesson.grammar.find(item => item[0] === name)?.[6];
         box.innerHTML = `<h3>${name}</h3><p>${usage}</p><p><strong>ساختار:</strong> ${formula}</p><div class="grammar-example">${example}</div><div>${translation}</div>`;
+        if (commonError) {
+          const error = document.createElement("p");
+          error.className = "grammar-common-error";
+          error.textContent = `✗ ${commonError}`;
+          const reason = document.createElement("p");
+          reason.textContent = `خطای رایج: ${errorReason}`;
+          box.append(error, reason);
+        }
         grammarContent.appendChild(box);
       });
       const numbersPanel = document.getElementById("numbersPanel");
@@ -992,6 +1209,8 @@
       }
 
       quizQuestionEl.textContent = quiz.question;
+      const listenQuestionButton = document.getElementById("listenQuestionBtn");
+      listenQuestionButton.hidden = !lesson.numbers;
       quizFeedbackEl.textContent = "";
       quizOptionsEl.innerHTML = "";
 
@@ -1034,6 +1253,36 @@
       quizResultEl.textContent = answered === 30
         ? `نتیجه نهایی ${lesson.title}: ${correct} پاسخ درست از ۳۰`
         : `نتیجه تا اینجا: ${correct} پاسخ درست؛ ${answered} سؤال از ۳۰ پاسخ داده شده است.`;
+      const quizReview = document.getElementById("quizReview");
+      quizReview.innerHTML = "";
+      if (answered === 30) {
+        const heading = document.createElement("h3");
+        heading.textContent = "مرور پاسخ‌های نادرست";
+        quizReview.appendChild(heading);
+        let mistakes = 0;
+        lesson.quizzes.forEach((question, index) => {
+          const chosen = answers[index];
+          if (chosen === question.correct) return;
+          mistakes++;
+          const item = document.createElement("div");
+          item.className = "quiz-review-item";
+          const questionText = document.createElement("div");
+          questionText.textContent = `${index + 1}. ${question.question}`;
+          const yourAnswer = document.createElement("div");
+          yourAnswer.textContent = `پاسخ شما: ${question.options[chosen]}`;
+          const expectedAnswer = document.createElement("div");
+          expectedAnswer.textContent = `پاسخ درست: ${question.options[question.correct]}`;
+          const reason = document.createElement("div");
+          reason.textContent = `توضیح: ${question.explain}`;
+          item.append(questionText, yourAnswer, expectedAnswer, reason);
+          quizReview.appendChild(item);
+        });
+        if (mistakes === 0) {
+          const allCorrect = document.createElement("p");
+          allCorrect.textContent = "آفرین! به همهٔ سؤال‌ها درست پاسخ دادید.";
+          quizReview.appendChild(allCorrect);
+        }
+      }
       document.getElementById("previousQuestionBtn").disabled = state.quizIndex === 0;
       document.getElementById("nextQuestionBtn").disabled = state.quizIndex === 29;
       document.getElementById("previousCardBtn").disabled = state.cardIndex === 0;
@@ -1078,16 +1327,34 @@
       saveState();
       renderCardAndQuiz();
     };
-    document.getElementById("speakBtn").onclick = () => {
+    document.getElementById("speakNormalBtn").onclick = () => {
       const lesson = lessons[state.lessonIndex];
       const card = lesson.cards[state.cardIndex];
-      if ("speechSynthesis" in window) {
-        const utter = new SpeechSynthesisUtterance(card.words.map(item => item.word).join(". ") + ". " + card.sentence[0]);
-        utter.lang = "en-US";
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utter);
-      }
+      speakText(card.words[0].word, 1);
     };
+    document.getElementById("speakSlowBtn").onclick = () => {
+      const lesson = lessons[state.lessonIndex];
+      const card = lesson.cards[state.cardIndex];
+      speakText(card.words[0].word, 0.8);
+    };
+    document.getElementById("checkDictationBtn").onclick = () => {
+      const expected = lessons[state.lessonIndex].cards[state.cardIndex].words[0].word;
+      const submitted = document.getElementById("dictationInput").value.trim().toLocaleLowerCase().replace(/[.!?]+$/, "");
+      const feedback = document.getElementById("dictationFeedback");
+      const correct = submitted === expected.toLocaleLowerCase();
+      feedback.style.color = correct ? "var(--success)" : "var(--danger)";
+      feedback.textContent = correct ? "درست نوشتید! آفرین." : `هنوز درست نیست؛ پاسخ: ${expected}`;
+    };
+    document.getElementById("listenQuestionBtn").onclick = () => {
+      const quiz = lessons[state.lessonIndex].quizzes[state.quizIndex];
+      speakText(quiz.word, 0.8);
+    };
+    document.getElementById("printBtn").onclick = () => window.print();
+    const backToTopButton = document.getElementById("backToTop");
+    window.addEventListener("scroll", () => {
+      backToTopButton.hidden = window.scrollY < 350;
+    }, { passive: true });
+    backToTopButton.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
     render();
 
