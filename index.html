@@ -258,6 +258,13 @@
       margin-top: 6px;
     }
 
+    .card-sentence {
+      direction: ltr;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--sentence-text);
+      line-height: 1.8;
+    }
+
     .sentence-box {
       direction: ltr;
       background: #fff;
@@ -550,15 +557,11 @@
 
       <div class="flashcard" id="flashcard" title="برای دیدن معنی کلیک کنید">
         <div id="cardCount"></div>
-        <div>واژه‌های درس به‌ترتیب در فلش‌کارت‌ها قرار دارند.</div>
         <div class="word-pair" id="cardWords"></div>
-        <div id="cardSentence" dir="ltr"></div>
-        <div class="sentence-translation" id="cardSentenceMeaning"></div>
-        <div class="meaning" id="cardMeaning" style="display:none;"></div>
+        <div class="card-sentence" id="cardSentence"></div>
       </div>
 
       <div class="actions">
-        <button class="btn btn-secondary" id="flipBtn" type="button">نمایش / مخفی کردن معنی</button>
         <button class="btn btn-secondary" id="previousCardBtn" type="button">کارت قبلی</button>
         <button class="btn btn-primary" id="nextCardBtn" type="button">کارت بعدی</button>
       </div>
@@ -711,8 +714,8 @@
           `لطفاً واژهٔ «${meaning}» را در یک جمله به کار ببرید.`
         ]);
       }
-      const cards = Array.from({ length: Math.ceil(completeVocabulary.length / 2) }, (_, index) => ({
-        words: completeVocabulary.slice(index * 2, index * 2 + 2).map(([word, meaning]) => ({ word, meaning })),
+      const cards = completeVocabulary.map(([word, meaning], index) => ({
+        words: [{ word, meaning }],
         sentence: sentences[index % sentences.length]
       }));
       const quizzes = Array.from({ length: 30 }, (_, index) => {
@@ -1234,8 +1237,8 @@
         .map(([word, meaning]) => [word.toLocaleLowerCase(), [word, meaning]])
     ).values()];
     alphabetLesson.sentences = [...alphabetSentences, ...alphabetLesson.sentences.slice(0, 15)];
-    alphabetLesson.cards = Array.from({ length: Math.ceil(alphabetLesson.vocabulary.length / 2) }, (_, index) => ({
-      words: alphabetLesson.vocabulary.slice(index * 2, index * 2 + 2).map(([word, meaning]) => ({ word, meaning })),
+    alphabetLesson.cards = alphabetLesson.vocabulary.map(([word, meaning], index) => ({
+      words: [{ word, meaning }],
       sentence: alphabetLesson.sentences[index % alphabetLesson.sentences.length]
     }));
     const alphabetChoices = (answer, otherAnswers, correctIndex) => {
@@ -1284,6 +1287,14 @@
         word: "chair"
       }
     );
+    const CARD_CONTENT_REVISION = "single-word-meaning-v1";
+    lessons.forEach(lesson => {
+      lesson.cards.forEach(card => {
+        if (card.words.length !== 1 || card.words[0].meaning !== lesson.vocabulary.find(([word]) => word === card.words[0].word)?.[1]) {
+          throw new Error(`Flashcard in "${lesson.id}" must show one English word and its matching meaning.`);
+        }
+      });
+    });
     const lessonDescriptions = {
       greetings: "الفبای انگلیسی ۲۶ حرف دارد، نه ۲۸. هر حرف نام و شکل بزرگ و کوچک دارد و صدای آن با توجه به واژه تغییر می‌کند؛ ترکیب‌هایی مثل sh و ch نیز صداهای ویژه می‌سازند. در این درس حروف صدادار و بی‌صدا، نمونه‌واژه‌ها و ترتیب الفبا را تمرین می‌کنید.",
       grammar: "در این درس با حال ساده برای عادت‌ها و کارهای روزانه آشنا می‌شوید. ساخت جملهٔ مثبت، منفی و پرسشی را با فعل‌های پرکاربرد و قیدهای تکرار تمرین کنید.",
@@ -1338,7 +1349,6 @@
       lessonIndex: 0,
       cardIndex: 0,
       quizIndex: 0,
-      showMeaning: false,
       score: 0,
       completed: [],
       quizAnswers: {},
@@ -1347,6 +1357,9 @@
     state.lessonIndex = Number.isInteger(state.lessonIndex) && state.lessonIndex >= 0 && state.lessonIndex < lessons.length
       ? state.lessonIndex
       : 0;
+    if (savedState?.cardContentRevision !== CARD_CONTENT_REVISION) {
+      state.cardIndex = 0;
+    }
     state.cardIndex = Number.isInteger(state.cardIndex) && state.cardIndex >= 0
       ? state.cardIndex % lessons[state.lessonIndex].cards.length
       : 0;
@@ -1369,6 +1382,7 @@
       state.quizAnswers.greetings = Array(30).fill(null);
     }
     state.contentRevision = CONTENT_REVISION;
+    state.cardContentRevision = CARD_CONTENT_REVISION;
     state.completed = lessons
       .filter(lesson => state.quizAnswers[lesson.id].every(answer => answer !== null))
       .map(lesson => lesson.id);
@@ -1380,7 +1394,6 @@
 
     const lessonTabsEl = document.getElementById("lessonTabs");
     const cardWordsEl = document.getElementById("cardWords");
-    const cardMeaningEl = document.getElementById("cardMeaning");
     const lessonTitleEl = document.getElementById("lessonTitle");
     const quizQuestionEl = document.getElementById("quizQuestion");
     const quizOptionsEl = document.getElementById("quizOptions");
@@ -1464,7 +1477,6 @@
             state.lessonIndex = idx;
             state.cardIndex = 0;
             state.quizIndex = 0;
-            state.showMeaning = false;
             saveState();
             render();
           };
@@ -1570,13 +1582,14 @@
         const word = document.createElement("div");
         word.className = "word";
         word.textContent = item.word;
-        entry.appendChild(word);
+        word.lang = "en";
+        const translation = document.createElement("div");
+        translation.className = "meaning";
+        translation.textContent = item.meaning;
+        entry.append(word, translation);
         cardWordsEl.appendChild(entry);
       });
-      cardMeaningEl.textContent = card.words.map(item => `${item.word}: ${item.meaning}`).join("  |  ");
-      cardMeaningEl.style.display = state.showMeaning ? "block" : "none";
       document.getElementById("cardSentence").textContent = card.sentence[0];
-      document.getElementById("cardSentenceMeaning").textContent = state.showMeaning ? card.sentence[1] : "";
       const sentenceList = document.getElementById("sentenceList");
       sentenceList.innerHTML = "";
       lesson.sentences.forEach(([text, meaning], index) => {
@@ -1824,25 +1837,13 @@
       renderCardAndQuiz();
     }
 
-    document.getElementById("flipBtn").onclick = () => {
-      state.showMeaning = !state.showMeaning;
-      saveState();
-      renderCardAndQuiz();
-    };
-    document.getElementById("flashcard").onclick = () => {
-      state.showMeaning = !state.showMeaning;
-      saveState();
-      renderCardAndQuiz();
-    };
     document.getElementById("nextCardBtn").onclick = () => {
       state.cardIndex = Math.min(state.cardIndex + 1, lessons[state.lessonIndex].cards.length - 1);
-      state.showMeaning = false;
       saveState();
       renderCardAndQuiz();
     };
     document.getElementById("previousCardBtn").onclick = () => {
       state.cardIndex = Math.max(state.cardIndex - 1, 0);
-      state.showMeaning = false;
       saveState();
       renderCardAndQuiz();
     };
