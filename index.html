@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <title>آکادمی زبان‌آموزی دایان | وب‌اپلیکیشن تعاملی</title>
   <style>
     :root {
@@ -261,7 +264,7 @@
       </div>
       <div class="stats">
         <span class="pill" id="scorePill">امتیاز: ۰</span>
-        <span class="pill" id="donePill">تکمیل‌شده: ۰/۳</span>
+        <span class="pill" id="donePill">تکمیل‌شده: ۰/۶</span>
       </div>
     </div>
   </header>
@@ -361,17 +364,77 @@
           correct: 1,
           explain: "Turn left at the corner یعنی سرِ نبش به چپ بپیچید."
         }
+      },
+      {
+        id: "food",
+        title: "درس ۴: غذا و سفارش در رستوران",
+        cards: [
+          { word: "A table for two, please", ipa: "/ə ˈteɪbəl fər tuː pliːz/", meaning: "لطفاً یک میز برای دو نفر" },
+          { word: "Could I see the menu?", ipa: "/kʊd aɪ siː ðə ˈmenjuː/", meaning: "ممکن است منو را ببینم؟" },
+          { word: "I'd like a glass of water", ipa: "/aɪd laɪk ə ɡlæs əv ˈwɔːtər/", meaning: "یک لیوان آب می‌خواهم" },
+          { word: "Can I have the bill, please?", ipa: "/kæn aɪ hæv ðə bɪl pliːz/", meaning: "ممکن است صورت‌حساب را بیاورید؟" }
+        ],
+        quiz: {
+          q: "برای درخواست منو کدام عبارت مناسب است؟",
+          options: ["Could I see the menu?", "Turn left at the corner.", "I don't understand."],
+          correct: 0,
+          explain: "Could I see the menu? یعنی ممکن است منو را ببینم؟"
+        }
+      },
+      {
+        id: "daily-routine",
+        title: "درس ۵: برنامه روزانه",
+        cards: [
+          { word: "I wake up at seven", ipa: "/aɪ weɪk ʌp æt ˈsevən/", meaning: "من ساعت هفت بیدار می‌شوم" },
+          { word: "She goes to work by bus", ipa: "/ʃiː ɡoʊz tə wɜːrk baɪ bʌs/", meaning: "او با اتوبوس به محل کار می‌رود" },
+          { word: "We have lunch at noon", ipa: "/wiː hæv lʌntʃ æt nuːn/", meaning: "ما ظهر ناهار می‌خوریم" },
+          { word: "They study in the evening", ipa: "/ðeɪ ˈstʌdi ɪn ði ˈiːvnɪŋ/", meaning: "آن‌ها عصر درس می‌خوانند" }
+        ],
+        quiz: {
+          q: "جای خالی را کامل کنید: She ____ breakfast at eight.",
+          options: ["have", "has", "having"],
+          correct: 1,
+          explain: "برای She در زمان حال ساده از has استفاده می‌کنیم."
+        }
+      },
+      {
+        id: "shopping",
+        title: "درس ۶: خرید و پرسیدن قیمت",
+        cards: [
+          { word: "How much does this cost?", ipa: "/haʊ mʌtʃ dʌz ðɪs kɔːst/", meaning: "قیمت این چقدر است؟" },
+          { word: "I'm just looking, thank you", ipa: "/aɪm dʒʌst ˈlʊkɪŋ θæŋk juː/", meaning: "فقط دارم نگاه می‌کنم، ممنون" },
+          { word: "Do you have this in a smaller size?", ipa: "/duː juː hæv ðɪs ɪn ə ˈsmɔːlər saɪz/", meaning: "از این، سایز کوچک‌تر دارید؟" },
+          { word: "Can I pay by card?", ipa: "/kæn aɪ peɪ baɪ kɑːrd/", meaning: "می‌توانم با کارت پرداخت کنم؟" }
+        ],
+        quiz: {
+          q: "برای پرسیدن قیمت یک کالا چه می‌گویید؟",
+          options: ["How much does this cost?", "Where are you from?", "I wake up at seven."],
+          correct: 0,
+          explain: "How much does this cost? برای پرسیدن قیمت استفاده می‌شود."
+        }
       }
     ];
 
-    const STORAGE_KEY = "dayan_academy_state_v1";
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+    const STORAGE_KEY = "dayan_academy_state_v2";
+    const LEGACY_STORAGE_KEY = "dayan_academy_state_v1";
+    const savedState = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY) || "null"
+    );
+    let state = {
       lessonIndex: 0,
       cardIndex: 0,
       showMeaning: false,
       score: 0,
-      completed: []
+      completed: [],
+      ...savedState
     };
+    state.lessonIndex = Number.isInteger(state.lessonIndex) && state.lessonIndex >= 0 && state.lessonIndex < lessons.length
+      ? state.lessonIndex
+      : 0;
+    state.cardIndex = Number.isInteger(state.cardIndex) && state.cardIndex >= 0 ? state.cardIndex : 0;
+    state.completed = Array.isArray(state.completed)
+      ? state.completed.filter(id => lessons.some(lesson => lesson.id === id))
+      : [];
 
     const lessonTabsEl = document.getElementById("lessonTabs");
     const cardWordEl = document.getElementById("cardWord");
@@ -385,6 +448,8 @@
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
+
+    saveState();
 
     function renderStats() {
       const doneCount = state.completed.length;
@@ -491,6 +556,12 @@
     };
 
     render();
+
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js").catch(error => {
+        console.error("Service worker registration failed:", error);
+      });
+    }
   </script>
 </body>
 </html>
